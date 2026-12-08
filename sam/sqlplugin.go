@@ -20,13 +20,13 @@ type SQLPlugin struct {
 
 // SQLPluginSpec: Smarter API SqlData Connection Manifest SqlConnection.spec.
 type SQLPluginSpec struct {
-	// SqlPlugin.spec.selector[obj]: the name of an existing SqlConnector to use for the SqlPlugin
+	// SqlPlugin.spec.connection[str]: the name of an existing SqlConnection to use for the SqlPlugin
 	Connection string `json:"connection"`
 	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
 	Prompt PluginCommonSpecPrompt `json:"prompt"`
 	// Plugin.spec.selector[obj]: the selector logic to use for the Plugin
 	Selector PluginCommonSpecSelector `json:"selector"`
-	// SqlPlugin.spec.selector[obj]: the SqlData to use for the SqlPlugin
+	// SqlPlugin.spec.sqlData[obj]: the SqlData to use for the SqlPlugin
 	SQLData SQLData `json:"sqlData"`
 }
 

@@ -20,7 +20,7 @@ type SQLConnection struct {
 
 // SQLConnectionSpec: Smarter API Sql Connection Manifest Connection.spec.
 type SQLConnectionSpec struct {
-	// SqlConnection.spec.selector[obj]: the selector logic to use for the SqlConnection
+	// SqlConnection.spec.connection[obj]: the connection settings of the SqlConnection
 	Connection Connection `json:"connection"`
 }
 
