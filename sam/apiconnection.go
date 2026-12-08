@@ -34,7 +34,7 @@ type ConnectionCommonMetadata struct {
 
 // APIConnectionSpec: Smarter API Api Connection Manifest ApiConnection.spec.
 type APIConnectionSpec struct {
-	// ApiConnection.spec.selector[obj]: the selector logic to use for the ApiConnection
+	// ApiConnection.spec.connection[obj]: the connection settings of the ApiConnection
 	Connection APIConnectionData `json:"connection"`
 }
 

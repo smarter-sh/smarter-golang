@@ -36,9 +36,9 @@ type PluginCommonMetadata struct {
 
 // APIPluginSpec: Smarter API Manifest ApiConnection.spec.
 type APIPluginSpec struct {
-	// ApiPlugin.spec.selector[obj]: the ApiData to use for the ApiPlugin
+	// ApiPlugin.spec.apiData[obj]: the ApiData to use for the ApiPlugin
 	APIData APIData `json:"apiData"`
-	// ApiPlugin.spec.selector[obj]: the name of an existing ApiConnection to use for the ApiPlugin
+	// ApiPlugin.spec.connection[str]: the name of an existing ApiConnection to use for the ApiPlugin
 	Connection string `json:"connection"`
 	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
 	Prompt PluginCommonSpecPrompt `json:"prompt"`
