@@ -82,6 +82,8 @@ type AccountSpecConfig struct {
 	State string `json:"state,omitempty"`
 	// Account.spec.configuration.timezone[str]. The primary IANA timezone for the Account. Default: America/New_York.
 	Timezone string `json:"timezone,omitempty"`
+	// Account.spec.configuration.useSharedResources[bool]. Optional. Whether this Account, and every one under it, may use what accounts outside its own subtree share. The Smarter account's resources, e.g. its Providers, are always shared. Omitted means yes.
+	UseSharedResources *bool `json:"useSharedResources,omitempty"`
 }
 
 // Dependency: A resource that depends on the resource that a manifest describes.

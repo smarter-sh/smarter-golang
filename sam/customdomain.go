@@ -62,7 +62,7 @@ type CustomDomainStatus struct {
 	Username string `json:"username"`
 	// CustomDomain.status.verificationMessage: Why the domain is not verified yet, or why its verification failed. Read only.
 	VerificationMessage string `json:"verificationMessage,omitempty"`
-	// CustomDomain.status.verificationStatus: Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its TLS certificate is issued. Read only.
+	// CustomDomain.status.verificationStatus: Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its certificate issuer is ready. Read only.
 	VerificationStatus string `json:"verificationStatus,omitempty"`
 	// CustomDomain.status.verifiedAt: When the domain was verified. Read only.
 	VerifiedAt string `json:"verifiedAt,omitempty"`
