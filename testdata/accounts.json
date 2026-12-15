@@ -22,7 +22,8 @@
     "language": "EN",
     "timezone": "UTC",
     "currency": "USD",
-    "isActive": true
+    "isActive": true,
+    "useSharedResources": true
   },
   {
     "id": 4,
@@ -47,6 +48,7 @@
     "language": "EN",
     "timezone": null,
     "currency": "USD",
-    "isActive": true
+    "isActive": true,
+    "useSharedResources": true
   }
 ]

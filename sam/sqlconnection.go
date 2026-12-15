@@ -52,11 +52,11 @@ type Connection struct {
 	ProxyUsername string `json:"proxyUsername,omitempty"`
 	// The known_hosts file content for verifying SSH connections.
 	SSHKnownHosts string `json:"sshKnownHosts,omitempty"`
-	// The Certificate Authority (CA) certificate for verifying the server.
+	// The Certificate Authority (CA) certificate that verifies the server: PEM content, beginning with -----BEGIN, never a file path. Without it, the server is verified against the system's CAs.
 	SSLCA string `json:"sslCa,omitempty"`
-	// The SSL certificate for the connection, if required.
+	// The client's SSL certificate, if the server requires one: PEM content, beginning with -----BEGIN, never a file path.
 	SSLCert string `json:"sslCert,omitempty"`
-	// The SSL key for the connection, if required.
+	// The client certificate's key: PEM content, beginning with -----BEGIN, never a file path.
 	SSLKey string `json:"sslKey,omitempty"`
 	// The timeout for the database connection in seconds. Default is 30 seconds.
 	Timeout *int `json:"timeout,omitempty"`
