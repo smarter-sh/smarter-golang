@@ -78,10 +78,12 @@ type MCPClientSpecConfig struct {
 	AllowedTools []string `json:"allowedTools,omitempty"`
 	// MCPClient.spec.config.apiKeyHeader[str]: the HTTP header that carries an api_key credential.
 	APIKeyHeader string `json:"apiKeyHeader,omitempty"`
-	// MCPClient.spec.config.authType[str]: how to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token, obtained elsewhere, as a bearer token.
+	// MCPClient.spec.config.authType[str]: how to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token as a bearer token: one that Smarter obtains and refreshes when the owner authorizes the MCPClient in the console, or one that the credentials Secret holds.
 	AuthType string `json:"authType,omitempty"`
 	// MCPClient.spec.config.cacheTtl[int]: seconds to cache the MCP server's tools, instructions and capabilities, and the results of its read-only tools and resource reads. 0 disables caching.
 	CacheTTL *int `json:"cacheTtl,omitempty"`
+	// MCPClient.spec.config.confirmDestructive[bool]: also ask the user before each call of a tool that the server doesn't mark read-only (readOnlyHint), or marks destructive (destructiveHint). The hints come from the server, so they can only add tools to requireConfirmation, never remove one.
+	ConfirmDestructive *bool `json:"confirmDestructive,omitempty"`
 	// MCPClient.spec.config.credentials[str]: the name of the Smarter Secret containing the credential. Required unless authType is none.
 	Credentials string `json:"credentials,omitempty"`
 	// MCPClient.spec.config.endpointUrl[str]: the https URL of the MCP server's endpoint.
@@ -92,12 +94,33 @@ type MCPClientSpecConfig struct {
 	IncludeInstructions *bool `json:"includeInstructions,omitempty"`
 	// MCPClient.spec.config.isActive[bool]: whether LLMClients use this MCPClient.
 	IsActive *bool `json:"isActive,omitempty"`
+	// MCPClient.spec.config.oauth[object]: for authType oauth2, how Smarter authorizes the MCPClient when its owner chooses Authorize in the console. Optional: without it, Smarter registers itself and requests the scopes that the server asks for.
+	Oauth *MCPClientOAuthConfig `json:"oauth,omitempty"`
+	// MCPClient.spec.config.pinTools[bool]: offer the LLM a tool, and the server's instructions, only in a definition that was approved. The first definitions that Smarter reads are approved on sight; a tool whose description, schema or hints change later, or a new tool, waits for the owner's approval.
+	PinTools *bool `json:"pinTools,omitempty"`
 	// MCPClient.spec.config.priority[int]: the order in which an LLMClient's MCPClients are offered to the LLM. Lower runs first.
 	Priority *int `json:"priority,omitempty"`
+	// MCPClient.spec.config.requireConfirmation[list]: glob patterns of the tool names that run only after the user allows each call, e.g. create_* . Smarter pauses the prompt and asks; a denied call never runs.
+	RequireConfirmation []string `json:"requireConfirmation,omitempty"`
 	// MCPClient.spec.config.timeout[int]: seconds to wait for the MCP server to connect and respond.
 	Timeout *int `json:"timeout,omitempty"`
 	// MCPClient.spec.config.transport[str]: the MCP transport. One of: ['http', 'sse']. http is Streamable HTTP, and sse is the legacy HTTP+SSE transport.
 	Transport string `json:"transport,omitempty"`
+}
+
+// MCPClientOAuthConfig: Smarter API MCPClient Manifest MCPClient.spec.config.oauth: how Smarter authorizes an oauth2 MCPClient.
+//
+// The console's Authorize action runs the MCP authorization specification's flow: OAuth 2.1 with PKCE, the
+// server's protected resource metadata (RFC 9728) and its authorization server's metadata (RFC 8414), and tokens
+// bound to the server (RFC 8707). Smarter registers itself as a client (RFC 7591) unless “clientId“ is set. See
+// :mod:`smarter.apps.mcpclient.oauth`.
+type MCPClientOAuthConfig struct {
+	// MCPClient.spec.config.oauth.clientId[str]: the client id that the authorization server issued to Smarter, for a server without Dynamic Client Registration. By default, Smarter registers itself.
+	ClientID string `json:"clientId,omitempty"`
+	// MCPClient.spec.config.oauth.clientSecret[str]: the name of the Smarter Secret that holds clientId's client secret, if it has one.
+	ClientSecret string `json:"clientSecret,omitempty"`
+	// MCPClient.spec.config.oauth.scope[str]: the scopes to request, separated by spaces. By default, those that the MCP server asks for.
+	Scope string `json:"scope,omitempty"`
 }
 
 // SAMKind returns "MCPClient".
