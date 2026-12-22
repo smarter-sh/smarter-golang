@@ -410,9 +410,9 @@ type PromptChatAPIConfigResponse struct {
 // content: no smarter or smarter_error messages, no smarter_* fields, no api url or key. It can be
 // sent with curl, or pasted into the Prompt Passthrough page. Its messages are the whole
 // conversation, including the latest answer, so that a prompt engineer can add the next user
-// message. Its model, temperature, token limit and tools are those of the session's latest prompt,
-// or the LLMClient's, before its first prompt. [LLMClientsService.ProviderRequest] returns it. Fields
-// without a value are left out.
+// message. Its model, temperature, token limit and tools are the latest prompt's. A prompt's result
+// includes it, as SmarterProviderRequest, in the web console's workbench only. Fields without a value
+// are left out.
 type PromptChatAPIProviderRequest struct {
 	// Model is the LLM's model, e.g. gpt-4o-mini.
 	Model string `json:"model,omitempty"`
@@ -426,12 +426,6 @@ type PromptChatAPIProviderRequest struct {
 	ToolChoice string `json:"tool_choice,omitempty"`
 	// ReasoningEffort is none, for a model that requires it with tools.
 	ReasoningEffort string `json:"reasoning_effort,omitempty"`
-}
-
-// PromptChatAPIProviderRequestResponse is the provider request api's response.
-type PromptChatAPIProviderRequestResponse struct {
-	PromptChatAPIEnvelope
-	Data PromptChatAPIProviderRequest `json:"data"`
 }
 
 // PromptChatAPIChoice is a choice of a chat completion.
@@ -483,6 +477,9 @@ type PromptChatAPIPromptResult struct {
 	Plugins []string `json:"plugins"`
 	// Tools are the functions that the LLM could call.
 	Tools []string `json:"tools"`
+	// SmarterProviderRequest is the conversation, after this prompt, as the request body that Smarter
+	// sends to the LLM provider. In the web console's workbench only.
+	SmarterProviderRequest *PromptChatAPIProviderRequest `json:"smarter_provider_request,omitempty"`
 }
 
 // AssistantMessages returns the assistant messages that the prompt added: the LLM's replies and tool calls.

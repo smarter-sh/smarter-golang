@@ -26,15 +26,15 @@ SMARTER="${1:-../smarter}"
 REF="${2:-}"
 TARGET="testdata/contracts"
 SAM_TARGET="testdata/sam"
-API_CONTRACT="smarter/smarter/apps/api/v1/contract"
+API_CONTRACT="smarter/smarter/apps/backoffice/api/v1/contract"
 FILES=(
-  "smarter/smarter/apps/prompt/contract/chat-contract.schema.json"
-  "smarter/smarter/apps/prompt/contract/chat-contract.example.json"
-  "smarter/smarter/lib/journal/contract/journal-contract.schema.json"
+  "smarter/smarter/apps/backoffice/prompt/contract/chat-contract.schema.json"
+  "smarter/smarter/apps/backoffice/prompt/contract/chat-contract.example.json"
+  "smarter/smarter/apps/core/journal/contract/journal-contract.schema.json"
   "$API_CONTRACT/openapi.json"
 )
 
-if [ ! -d "$SMARTER/smarter/smarter/apps/prompt/contract" ]; then
+if [ ! -d "$SMARTER/smarter/smarter/apps/backoffice/prompt/contract" ]; then
   echo "No smarter checkout at $SMARTER" >&2
   exit 1
 fi
