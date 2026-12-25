@@ -75,7 +75,7 @@ type GuardrailSpecConfig struct {
 	Categories []string `json:"categories,omitempty"`
 	// Guardrail.spec.config.category[str]: the risk the guardrail addresses. One of: ['pii', 'secrets', 'prompt_injection', 'jailbreak', 'toxicity', 'self_harm', 'hallucination', 'off_topic', 'compliance', 'formatting', 'custom'].
 	Category string `json:"category,omitempty"`
-	// Guardrail.spec.config.detectors[list]: the detector strategy's detectors. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment'].
+	// Guardrail.spec.config.detectors[list]: the detector strategy's detectors. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment', 'nested_encoding'].
 	Detectors []string `json:"detectors,omitempty"`
 	// Guardrail.spec.config.failClosed[bool]: if true, block when the check itself fails, e.g. because the LLM provider is unavailable. If false, the failure is recorded, and the prompt continues.
 	FailClosed *bool `json:"failClosed,omitempty"`
@@ -93,6 +93,8 @@ type GuardrailSpecConfig struct {
 	Mode string `json:"mode,omitempty"`
 	// Guardrail.spec.config.model[str]: the model of the semantic, moderation and llm_judge strategies.
 	Model string `json:"model,omitempty"`
+	// Guardrail.spec.config.normalize[bool]: whether the regex, keyword and detector strategies also match the text as it reads with invisible characters removed, look-alike letters folded, and HTML entities, percent-encoding and base64 decoded. Defaults to true.
+	Normalize *bool `json:"normalize,omitempty"`
 	// Guardrail.spec.config.pattern[str]: the regex strategy's regular expression.
 	Pattern string `json:"pattern,omitempty"`
 	// Guardrail.spec.config.priority[int]: the order in which guardrails run. Lower runs first.
@@ -105,7 +107,7 @@ type GuardrailSpecConfig struct {
 	Replacement string `json:"replacement,omitempty"`
 	// Guardrail.spec.config.severity[int]: from 1 (low) to 5 (critical), for reporting and review.
 	Severity *int `json:"severity,omitempty"`
-	// Guardrail.spec.config.stage[str]: when the guardrail runs. One of: ['input', 'output', 'both'].
+	// Guardrail.spec.config.stage[str]: when the guardrail runs. One of: ['input', 'output', 'tool', 'both', 'all', 'definition', 'arguments'].
 	Stage string `json:"stage"`
 	// Guardrail.spec.config.strategy[str]: how the guardrail detects. One of: ['regex', 'keyword', 'detector', 'semantic', 'moderation', 'llm_judge'].
 	Strategy string `json:"strategy"`

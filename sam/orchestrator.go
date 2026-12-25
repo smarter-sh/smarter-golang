@@ -66,7 +66,7 @@ type OrchestratorSpecConfig struct {
 	IsActive *bool `json:"isActive,omitempty"`
 	// Upper bound on orchestration loop iterations.
 	MaxIterations *int `json:"maxIterations,omitempty"`
-	// How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, voting or debate. Supervisor needs a harness with role planner, router one with role router, and voting and debate at least two harnesses.
+	// How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, semantic_router, voting or debate. Supervisor needs a harness with role planner, router one with role router, semantic_router example prompts in each harness's config, and voting and debate at least two harnesses.
 	Strategy OrchestrationStrategy `json:"strategy,omitempty"`
 }
 
@@ -80,7 +80,7 @@ type OrchestratorSpecConfig struct {
 type OrchestratorHarnessConfig struct {
 	// The account that the LLMClient belongs to, e.g. a department's, which the Orchestrator's owner must be able to read. Defaults to the nearest LLMClient of that name in the owner's account tree (ADR-036).
 	AccountNumber string `json:"accountNumber,omitempty"`
-	// Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist).
+	// Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist). In the semantic_router strategy, it is also the LLMClient's route: utterances, a list of example prompts that it answers; threshold, the similarity to one of them that an objective must reach, from 0 to 1, 0.3 by default; and fallback, true for the one LLMClient that answers the objectives that match no route.
 	Config map[string]any `json:"config,omitempty"`
 	// Relative ordering for sequential/supervisor strategies.
 	ExecutionOrder *int `json:"executionOrder,omitempty"`
