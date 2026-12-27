@@ -14,7 +14,7 @@ SDK="$(pwd)"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-python3 - "$SMARTER/docs/source/smarter-framework" "$WORK/main.go" <<'PY'
+python3 - "$SMARTER/docs/source/smarter-framework/smarter-sdks" "$WORK/main.go" <<'PY'
 import glob, os, re, sys
 docs, output = sys.argv[1], sys.argv[2]
 files = [os.path.join(docs, "smarter-golang.rst")] + sorted(glob.glob(os.path.join(docs, "smarter-golang", "*.rst")))

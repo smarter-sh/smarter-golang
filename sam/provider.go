@@ -2,101 +2,110 @@
 
 package sam
 
-// Provider is a manifest of the Provider kind.
-//
-// Smarter API Manifest - Account
+// Provider is the manifest of a Provider: the API of an LLM vendor, such as OpenAI or Anthropic, and the API key for it.
 type Provider struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Provider.metadata[obj]: Required, the Provider metadata.
+	// The name, description, version, tags and annotations of the Provider.
 	Metadata ProviderMetadata `json:"metadata"`
-	// Provider.spec[obj]: Required, the Provider specification.
+	// The settings of the Provider.
 	Spec ProviderSpec `json:"spec"`
-	// Provider.status[obj]: Optional, Read-only. Stateful status information about the Provider.
+	// What Smarter reports about the Provider. Read only: it is ignored when a manifest is applied.
 	Status *ProviderStatus `json:"status,omitempty"`
 }
 
-// ProviderMetadata: Smarter API Provider Manifest - Metadata class.
+// ProviderMetadata: The metadata of a Provider.
+//
+// LLMClients and Proxies name the provider in their provider field.
 type ProviderMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// ProviderSpec: Smarter API Api Connection Manifest ApiConnection.spec.
+// ProviderSpec: The spec of a Provider manifest.
+//
+// Its one field, provider, is a SAMProviderSpecProvider.
 type ProviderSpec struct {
-	// Provider.spec.selector[obj]: the spec for the Provider
+	// The vendor, its API, and the Secret that holds the API key for it.
 	Provider ProviderSpecProvider `json:"provider"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// ProviderStatus: Smarter API Provider Manifest - Status class.
+// ProviderStatus: The state of a Provider, and the results of its verifications.
 type ProviderStatus struct {
-	// Provider.status.can_activate: Indicates whether this Provider can be activated. Read only.
+	// Whether the Provider meets the conditions to be activated. Read only.
 	CanActivate *bool `json:"can_activate,omitempty"`
-	// Provider.status.contact_email_verified: The date in which the contact email for this Provider was verified. Read only.
+	// When the contact email address was verified. Read only.
 	ContactEmailVerified string `json:"contact_email_verified,omitempty"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// Provider.status.is_active: Indicates whether this Provider is currently active. Read only.
+	// Whether the Provider can be used. Read only.
 	IsActive bool `json:"is_active"`
-	// Provider.status.is_deprecated: Indicates whether this Provider is deprecated. Read only.
+	// Whether the Provider is deprecated. Read only.
 	IsDeprecated bool `json:"is_deprecated"`
-	// Provider.status.is_flagged: Indicates whether this Provider has been flagged for review. Read only.
+	// Whether the Provider has been flagged for review. Read only.
 	IsFlagged bool `json:"is_flagged"`
-	// Provider.status.is_suspended: Indicates whether this Provider is currently suspended. Read only.
+	// Whether the Provider is suspended. Read only.
 	IsSuspended bool `json:"is_suspended"`
-	// Provider.status.is_verified: Indicates whether this Provider has been verified. Read only.
+	// Whether the Provider has passed its verification tests. Read only.
 	IsVerified bool `json:"is_verified"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// Provider.status.ownership_requested: The Smarter user that has requested ownership of this Provider. Read only.
+	// The email address of the user who has asked to own the Provider. Read only.
 	OwnershipRequested string `json:"ownership_requested,omitempty"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// Provider.status.support_email_verified: The date in which the support email for this Provider was verified. Read only.
+	// When the support email address was verified. Read only.
 	SupportEmailVerified string `json:"support_email_verified,omitempty"`
-	// Provider.status.tos_accepted_at: The date in which the Terms of Service for this Provider were accepted. Read only.
+	// When the vendor's terms of service were accepted. Read only.
 	TOSAcceptedAt string `json:"tos_accepted_at,omitempty"`
-	// Provider.status.tos_accepted_by: The Smarter user that accepted the Terms of Service for this Provider. Read only.
+	// The email address of the user who accepted the vendor's terms of service. Read only.
 	TOSAcceptedBy string `json:"tos_accepted_by,omitempty"`
 }
 
-// ProviderSpecProvider: Smarter API - generic API Connection class.
+// ProviderSpecProvider: The fields of a Provider: the vendor, its api, its API key's Secret, its default model, and its terms.
+//
+// Each one is copied into the field of the same name, in snake case, of
+// Provider.
 type ProviderSpecProvider struct {
-	// The name of the Smarter Secret containing the API key to use for verification tests.
+	// The api that the Provider speaks: 'openai-chat-completions', OpenAI's v1/chat/completions, which most providers offer, or 'anthropic-messages', Anthropic's v1/messages. Smarter translates its requests into it.
+	API string `json:"api,omitempty"`
+	// The name of the Secret that holds the API key for the vendor's API.
 	APIKey string `json:"api_key,omitempty"`
-	// The base URL for the Provider's API.
+	// The base URL of the vendor's API, e.g. https://api.openai.com/v1/.
 	BaseURL string `json:"base_url,omitempty"`
-	// The URL path to test connectivity with the Provider's API.
+	// The path, below base_url, that Smarter requests to test the connection.
 	ConnectivityTestPath string `json:"connectivity_test_path,omitempty"`
-	// The contact email of the Provider.
+	// The email address for general questions to the vendor.
 	ContactEmail string `json:"contact_email,omitempty"`
-	// A brief description of the Provider.
+	// A short description of the vendor and its models.
 	Description string `json:"description,omitempty"`
-	// The documentation URL of the Provider.
+	// The URL of the vendor's API documentation.
 	DocsURL string `json:"docs_url,omitempty"`
-	// The logo of the Provider.
+	// The URL of the vendor's logo.
 	Logo string `json:"logo,omitempty"`
 	// The name of the Provider. Case sensitive. Must be unique and not empty, with no leading or trailing whitespace and no special characters. examples: 'OpenAI', 'GoogleAI', 'MetaAI'.
 	Name string `json:"name"`
-	// The privacy policy URL of the Provider.
+	// The URL of the vendor's privacy policy.
 	PrivacyPolicyURL string `json:"privacy_policy_url,omitempty"`
-	// The support email of the Provider.
+	// The email address of the vendor's technical support.
 	SupportEmail string `json:"support_email,omitempty"`
-	// The terms of service URL of the Provider.
+	// The URL of the vendor's terms of service.
 	TermsOfServiceURL string `json:"terms_of_service_url,omitempty"`
-	// The website_url URL of the Provider.
+	// The URL of the vendor's website.
 	WebsiteURL string `json:"website_url,omitempty"`
 }
 

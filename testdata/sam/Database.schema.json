@@ -1,0 +1,539 @@
+{
+  "$defs": {
+    "SAMDatabaseMetadata": {
+      "description": "The ``metadata`` of a Database: the name and description of an application's database.",
+      "properties": {
+        "annotations": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.",
+          "examples": [
+            {
+              "acme.com/crm-account-id": "A-10042",
+              "smarter.sh/llmclient/use-case": "customer support"
+            }
+          ],
+          "title": "Annotations"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The purpose of the resource, in fewer than 255 characters.",
+          "title": "Description"
+        },
+        "name": {
+          "description": "The name of the resource, in snake case, e.g. support_bot. At most 50 characters.",
+          "title": "Name",
+          "type": "string"
+        },
+        "tags": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Labels for categorizing and finding resources. Example: ['support', 'english'].",
+          "title": "Tags"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The author's own version of the manifest, as a semantic version, e.g. 0.1.0.",
+          "title": "Version"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "version"
+      ],
+      "title": "SAMDatabaseMetadata",
+      "type": "object"
+    },
+    "SAMDatabaseSpec": {
+      "description": "The ``spec`` of a Database manifest, whose ``config`` sets the size limit and the lifecycle.",
+      "properties": {
+        "config": {
+          "$ref": "#/$defs/SAMDatabaseSpecConfig",
+          "description": "The size limit and the lifecycle of the Database."
+        },
+        "sharing": {
+          "anyOf": [
+            {
+              "enum": [
+                "private",
+                "shared"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.",
+          "title": "Sharing"
+        }
+      },
+      "required": [
+        "config"
+      ],
+      "title": "SAMDatabaseSpec",
+      "type": "object"
+    },
+    "SAMDatabaseSpecConfig": {
+      "additionalProperties": false,
+      "description": "The configuration of a Database: its size limit and its lifecycle.",
+      "properties": {
+        "lifecycle": {
+          "$ref": "#/$defs/SAMStorageLifecycle",
+          "description": "When Smarter deletes the data."
+        },
+        "limitMb": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The largest size that the database may reach, in megabytes. The platform sets the default and the upper limit. Example: 500.",
+          "title": "Limitmb"
+        }
+      },
+      "required": [
+        "lifecycle"
+      ],
+      "title": "SAMDatabaseSpecConfig",
+      "type": "object"
+    },
+    "SAMDatabaseStatus": {
+      "description": "The state, size and address of a Database.\n\nRead only. It includes the name of the Secret that holds the owner's password, but never a password itself.",
+      "properties": {
+        "accountNumber": {
+          "description": "The account number of the resource's owner. Read only.",
+          "title": "Accountnumber",
+          "type": "string"
+        },
+        "connection": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the SqlConnection through which SqlPlugins use the database. Read only.",
+          "title": "Connection"
+        },
+        "created": {
+          "description": "When the resource was created. Read only.",
+          "format": "date-time",
+          "title": "Created",
+          "type": "string"
+        },
+        "databaseName": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the database on its server. Read only.",
+          "title": "Databasename"
+        },
+        "deletesOn": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The date on which the lifecycle deletes the data, or empty if it never does. Read only.",
+          "title": "Deleteson"
+        },
+        "dependencies": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/SAMDependency"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.",
+          "title": "Dependencies"
+        },
+        "hostname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The hostname of the database server. Read only.",
+          "title": "Hostname"
+        },
+        "isFull": {
+          "default": false,
+          "description": "Whether the limit is reached, so that no data can be added until some is deleted. Read only.",
+          "title": "Isfull",
+          "type": "boolean"
+        },
+        "lastUsedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the data was last used. Read only.",
+          "title": "Lastusedat"
+        },
+        "limitBytes": {
+          "description": "The largest size that the data may reach, in bytes. Read only.",
+          "title": "Limitbytes",
+          "type": "integer"
+        },
+        "measuredAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the size of the data was last measured. Read only.",
+          "title": "Measuredat"
+        },
+        "modified": {
+          "description": "When the resource was last changed. Read only.",
+          "format": "date-time",
+          "title": "Modified",
+          "type": "string"
+        },
+        "ownerPasswordSecret": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The name of the Secret that holds the password of the owner's login. Read only.",
+          "title": "Ownerpasswordsecret"
+        },
+        "ownerUsername": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The username of the owner's own login, which has every privilege on this database. Read only.",
+          "title": "Ownerusername"
+        },
+        "percentUsed": {
+          "default": 0,
+          "description": "sizeBytes as a percentage of limitBytes. Read only.",
+          "title": "Percentused",
+          "type": "integer"
+        },
+        "port": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The port of the database server. Read only.",
+          "title": "Port"
+        },
+        "recordLocator": {
+          "description": "The resource's unique identifier in Smarter's reports and logs. Read only.",
+          "title": "Recordlocator",
+          "type": "string"
+        },
+        "scripts": {
+          "description": "The SQL scripts that changed the database, in order. Read only.",
+          "items": {
+            "$ref": "#/$defs/SAMDatabaseStatusScript"
+          },
+          "title": "Scripts",
+          "type": "array"
+        },
+        "sizeBytes": {
+          "default": 0,
+          "description": "The size of the data when it was last measured, in bytes. Read only.",
+          "title": "Sizebytes",
+          "type": "integer"
+        },
+        "state": {
+          "description": "The state of the resource: pending, ready, failed, or deleted once its lifecycle has ended. Read only.",
+          "title": "State",
+          "type": "string"
+        },
+        "stateReason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why the resource can't be used, or empty if it can. Read only.",
+          "title": "Statereason"
+        },
+        "username": {
+          "description": "The username of the resource's owner. Read only.",
+          "title": "Username",
+          "type": "string"
+        }
+      },
+      "required": [
+        "recordLocator",
+        "created",
+        "modified",
+        "accountNumber",
+        "username",
+        "state",
+        "limitBytes"
+      ],
+      "title": "SAMDatabaseStatus",
+      "type": "object"
+    },
+    "SAMDatabaseStatusScript": {
+      "additionalProperties": false,
+      "description": "A numbered SQL script that defines or changes the structure of the database.\n\nRead only.",
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The error with which the script failed, if it did. Read only.",
+          "title": "Error"
+        },
+        "finishedAt": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When the script finished. Read only.",
+          "title": "Finishedat"
+        },
+        "name": {
+          "description": "The name of the script, which says what it changes. Read only.",
+          "title": "Name",
+          "type": "string"
+        },
+        "number": {
+          "description": "The position of the script in the order in which the scripts run. Read only.",
+          "title": "Number",
+          "type": "integer"
+        },
+        "status": {
+          "description": "The state of the script: proposed, approved, running, done or failed. Read only.",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "number",
+        "name",
+        "status"
+      ],
+      "title": "SAMDatabaseStatusScript",
+      "type": "object"
+    },
+    "SAMDependency": {
+      "description": "A reference to a dependent resource, in the ``status.dependencies`` of a manifest.\n\nA resource can't be deleted while other resources refer to it. ``status.dependencies`` lists them. For example, if\nthe LLMClient ``support_bot`` lists the Guardrail ``pii_redactor`` in its ``spec.guardrails``, then ``describe``\nreturns the Guardrail with the dependency ``{\"kind\": \"LLMClient\", \"name\": \"support_bot\"}``. To delete the Guardrail,\nfirst remove it from the LLMClient's manifest, or delete the LLMClient.\n\nThe list contains only the resources that the caller may read. A deletion can therefore fail although the list is\nempty, because a resource in another account refers to this one.\n\n**Fields**\n\n- ``kind``: the dependent resource's SAM kind.\n- ``name``: the dependent resource's name.",
+      "properties": {
+        "kind": {
+          "description": "The dependent resource's SAM kind, e.g. LLMClient. Read only.",
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "description": "The dependent resource's name, e.g. support_bot. Read only.",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "title": "SAMDependency",
+      "type": "object"
+    },
+    "SAMStorageLifecycle": {
+      "additionalProperties": false,
+      "description": "The lifecycle of the stored data, which determines when Smarter deletes it.\n\nThere is no default, so that the retention of data is always a deliberate decision by the app's author. The owner is\nnotified by email 30 days and 7 days before a deletion, and a final backup is retained for 30 days after it.",
+      "properties": {
+        "deleteAfterDaysUnused": {
+          "anyOf": [
+            {
+              "minimum": 60,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Delete the data after this many days in which nobody used it, at least 60. Each use starts the count again. Example: 180.",
+          "title": "Deleteafterdaysunused"
+        },
+        "deleteOn": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Delete the data on this date, e.g. when a course ends. Example: 2027-06-30.",
+          "title": "Deleteon"
+        },
+        "keepForever": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set to true to keep the data until someone deletes the resource.",
+          "title": "Keepforever"
+        }
+      },
+      "title": "SAMStorageLifecycle",
+      "type": "object"
+    }
+  },
+  "description": "The manifest of a Database: a MariaDB database that Smarter creates and backs up for one application.",
+  "externalDocs": {
+    "description": "The documentation of Database.",
+    "url": "https://docs.smarter.sh/smarter-resources/smarter-database.html"
+  },
+  "properties": {
+    "apiVersion": {
+      "description": "The version of the manifest's format: smarter.sh/v1.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "description": "The kind of resource that the manifest declares.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/SAMDatabaseMetadata",
+      "description": "The name, description, version, tags and annotations of the Database."
+    },
+    "spec": {
+      "$ref": "#/$defs/SAMDatabaseSpec",
+      "description": "The settings of the Database."
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SAMDatabaseStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What Smarter reports about the Database. Read only: it is ignored when a manifest is applied."
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "SAMDatabase",
+  "type": "object"
+}

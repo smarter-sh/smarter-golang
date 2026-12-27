@@ -54,7 +54,7 @@ This file holds only what applies to nearly every task.
 | `skills/`                                                       | Agent Skills                                                            |
 
 The api reference is pkg.go.dev. The SDK's guides live in the platform's
-repository: `../smarter/docs/source/smarter-framework/smarter-golang*`.
+repository: `../smarter/docs/source/smarter-framework/smarter-sdks/smarter-golang*`.
 
 ## Common commands
 

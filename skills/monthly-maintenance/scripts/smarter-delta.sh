@@ -61,7 +61,7 @@ AREAS=(
   "ADRs|doc/adr/|docs/source/adr/"
   "Skills|skills/ (the adapted copies)|skills/"
   "Lint standard|.pre-commit-config.yaml (generic hooks)|.pre-commit-config.yaml codespell.txt"
-  "The SDK's own docs pages|keep the edits; check the examples still compile|docs/source/smarter-framework/smarter-golang.rst docs/source/smarter-framework/smarter-golang/ docs/source/smarter-framework/apis-and-sdks.rst"
+  "The SDK's own docs pages|keep the edits; check the examples still compile|docs/source/smarter-framework/smarter-sdks/smarter-golang.rst docs/source/smarter-framework/smarter-sdks/smarter-golang/ docs/source/smarter-framework/smarter-sdks.rst"
 )
 
 for area in "${AREAS[@]}"; do

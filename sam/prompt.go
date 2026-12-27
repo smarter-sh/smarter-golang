@@ -2,59 +2,59 @@
 
 package sam
 
-// Prompt is a manifest of the Prompt kind.
-//
-// Smarter API Manifest - Prompt.
+// Prompt is the manifest of a Prompt: one chat session with an LLMClient.
 type Prompt struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Prompt.metadata[obj]: Required, the Prompt metadata.
+	// The name, description, version, tags and annotations of the Prompt.
 	Metadata PromptMetadata `json:"metadata"`
-	// Prompt.spec[obj]: Required, the Prompt specification.
+	// The settings of the Prompt.
 	Spec PromptSpecConfig `json:"spec"`
-	// Prompt.status[obj]: Optional, Read-only. Stateful status information about the Prompt.
+	// What Smarter reports about the Prompt. Read only: it is ignored when a manifest is applied.
 	Status *PromptStatus `json:"status,omitempty"`
 }
 
-// PromptMetadata: Smarter API Prompt Manifest - Metadata class.
+// PromptMetadata: The metadata of a Prompt, which identifies one chat session.
 type PromptMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// PromptSpecConfig: Smarter API Prompt Manifest Prompt.spec.config.
+// PromptSpecConfig: The LLMClient of a chat session, and the client that started it.
+//
+// Every field is read-only.
 type PromptSpecConfig struct {
-	// Prompt.spec.configuration.ipAddress[str]. Read only. The IP address of the client that started the chat session.
+	// The IP address from which the chat session was started. Read only.
 	IPAddress string `json:"ipAddress,omitempty"`
-	// Prompt.spec.configuration.llmclient[str]. Read only. The name of the LLMClient of the chat session.
+	// The name of the LLMClient that the person chatted with. Read only.
 	LLMClient string `json:"llmclient,omitempty"`
-	// Prompt.spec.configuration.sessionKey[str]. Read only. The session key of the Prompt's chat session.
+	// The key that identifies the chat session. Read only.
 	SessionKey string `json:"sessionKey,omitempty"`
-	// Prompt.spec.configuration.url[str]. Read only. The url at which the chat session was started.
+	// The URL at which the chat session was started. Read only.
 	URL string `json:"url,omitempty"`
-	// Prompt.spec.configuration.userAgent[str]. Read only. The user agent of the client that started the chat session.
+	// The user agent of the browser or program that started the chat session. Read only.
 	UserAgent string `json:"userAgent,omitempty"`
 }
 
-// PromptStatus: Smarter API Prompt Manifest - Status class.
+// PromptStatus: When a chat session was started, and when it last changed.
 type PromptStatus struct {
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
 }
 

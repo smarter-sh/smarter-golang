@@ -24,6 +24,7 @@
         "smarter.sh/stackademy-sql/documentation-url": "https://docs.stackademy.com/sql",
         "smarter.sh/stackademy-sql/contact-email": "no-reply@example.com"
       },
+      "sharing": "private",
       "tags": [
         "db",
         "sql",

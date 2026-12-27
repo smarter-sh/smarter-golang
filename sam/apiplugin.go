@@ -2,117 +2,118 @@
 
 package sam
 
-// APIPlugin is a manifest of the ApiPlugin kind.
-//
-// Smarter API Manifest - ApiPlugin Model.
+// APIPlugin is the manifest of an ApiPlugin: a tool with which an LLM calls a web API.
 type APIPlugin struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Plugin.metadata[obj]: Required, the Plugin metadata.
+	// The name, description, version, tags and annotations of the Plugin.
 	Metadata PluginCommonMetadata `json:"metadata"`
-	// ApiPlugin.spec[obj]: Required, the ApiPlugin specification.
+	// The settings of the ApiPlugin.
 	Spec APIPluginSpec `json:"spec"`
-	// Plugin.status[obj]: Optional, Read-only. Stateful status information about the Plugin.
+	// What Smarter reports about the Plugin. Read only: it is ignored when a manifest is applied.
 	Status *PluginCommonStatus `json:"status,omitempty"`
 }
 
-// PluginCommonMetadata: Smarter API Plugin Manifest - common Metadata class.
+// PluginCommonMetadata: The metadata of a plugin.
+//
+// An LLMClient lists the plugin by name in its spec.plugins.
 type PluginCommonMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The class of the plugin. one of: ['api', 'imagesearch', 'skill', 'sql', 'static', 'websearch']
+	// The class of the plugin. One of: ['static', 'api', 'skill', 'sql', 'websearch', 'imagesearch', 'filelibrary'].
 	PluginClass string `json:"pluginClass"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// APIPluginSpec: Smarter API Manifest ApiConnection.spec.
+// APIPluginSpec: The spec of an ApiPlugin manifest: the ApiConnection to use, and the request to send.
 type APIPluginSpec struct {
-	// ApiPlugin.spec.selector[obj]: the ApiData to use for the ApiPlugin
+	// The request to send, and the parameters that the LLM supplies for it.
 	APIData APIData `json:"apiData"`
-	// ApiPlugin.spec.selector[obj]: the name of an existing ApiConnection to use for the ApiPlugin
-	Connection string `json:"connection"`
-	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
-	Prompt PluginCommonSpecPrompt `json:"prompt"`
-	// Plugin.spec.selector[obj]: the selector logic to use for the Plugin
+	// The name of the ApiConnection through which the request is sent.
+	Connection string                 `json:"connection"`
+	Prompt     PluginCommonSpecPrompt `json:"prompt"`
+	// When the plugin's tool is offered to the LLM.
 	Selector PluginCommonSpecSelector `json:"selector"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// PluginCommonStatus: Smarter API Plugin Manifest - Status class.
+// PluginCommonStatus: The owner of a plugin, as smarter describe reports it.
 type PluginCommonStatus struct {
-	// Plugin.status.account_number: The account owner of this Plugin. Read only.
+	// The account number of the Plugin's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// Plugin.status.account_number: The Smarter user who created this Plugin. Read only.
+	// The username of the Plugin's owner. Read only.
 	Username string `json:"username"`
 }
 
-// APIData: Smarter API - apiData class.
+// APIData: The HTTP request that an ApiPlugin sends, and the parameters that the LLM supplies for it.
 type APIData struct {
-	// Any valid JSON object containing the body of the API request, if applicable.
+	// The JSON body of the request, if it has one.
 	Body any `json:"body,omitempty"`
-	// The endpoint path for the API. Example: '/v1/weather'.
+	// The endpoint path for the API. Example: '/v1/weather'. {name} stands for the value of a parameter. Here, and in the values of urlParams, headers and body, {smarter_user_id} stands for the id of the chat's signed-in user, which Smarter supplies. A plugin that uses it is offered to the LLM only in authenticated sessions.
 	Endpoint string `json:"endpoint"`
-	// A list of JSON dict containing headers to be sent with the API request. Example: {'Authorization': 'Bearer <token>'}
+	// The HTTP headers of the request. Example: [{'name': 'Accept', 'value': 'application/json'}].
 	Headers []RequestHeader `json:"headers,omitempty"`
-	// The maximum number of records to return from the API. Default is 100.
+	// The largest number of records to return to the LLM. Defaults to 100.
 	Limit *int `json:"limit,omitempty"`
-	// The HTTP method to use for the API request. Default is 'GET'.
+	// The HTTP method of the request. Defaults to GET.
 	Method string `json:"method,omitempty"`
-	// A JSON dict containing parameter names and data types. Example: {'city': {'type': 'string', 'description': 'City name'}}
-	Parameters []Parameter `json:"parameters,omitempty"`
-	// A JSON dict containing test values for each parameter. Example: {'city': 'San Francisco'}
+	// The values that the LLM passes to the API, at least one: each one's name, data type and description. Example: [{'name': 'city', 'type': 'string', 'description': 'City name', 'required': true}]
+	Parameters []Parameter `json:"parameters"`
+	// The value that each parameter takes in a test. Example: [{'name': 'city', 'value': 'San Francisco'}].
 	TestValues []TestValue `json:"testValues,omitempty"`
-	// A list of URL parameters to be included in the API request. Example: {'city': 'San Francisco'}
+	// The parameters of the request's query string. Example: [{'key': 'units', 'value': 'metric'}].
 	URLParams []URLParam `json:"urlParams,omitempty"`
 }
 
-// PluginCommonSpecPrompt: Smarter API Plugin Manifest - Spec - Prompt class.
+// PluginCommonSpecPrompt: The LLM, and the settings, with which a prompt that uses the plugin is answered.
 type PluginCommonSpecPrompt struct {
-	// Plugin.spec.prompt.maxTokens[int]. Optional. The maxTokens of the Plugin. Defaults to 2048. The maximum number of tokens the LLM should generate in the prompt response.
+	// The largest number of tokens in the LLM's answer. Defaults to 2048.
 	MaxTokens *int `json:"maxTokens,omitempty"`
-	// Plugin.spec.prompt.model[str] Optional. The model of the Plugin. Defaults to gpt-6-luna. Must be one of: ['chat-latest', 'gpt-4.1', 'gpt-4.1-2025-04-14', 'gpt-4.1-mini', 'gpt-4.1-mini-2025-04-14', 'gpt-4o', 'gpt-4o-2024-08-06', 'gpt-4o-2024-11-20', 'gpt-4o-mini', 'gpt-4o-mini-2024-07-18', 'gpt-5-search-api', 'gpt-5-search-api-2025-10-14', 'gpt-5.2', 'gpt-5.2-2025-12-11', 'gpt-5.4', 'gpt-5.4-2026-03-05', 'gpt-5.4-mini', 'gpt-5.4-mini-2026-03-17', 'gpt-5.5', 'gpt-5.5-2026-04-23', 'gpt-5.6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-6-astra', 'gpt-6-luna', 'gpt-6-sol', 'gpt-6.1-sol']
+	// The model that answers the prompt. Defaults to gpt-6-luna. One of: ['chat-latest', 'gpt-4.1', 'gpt-4.1-2025-04-14', 'gpt-4.1-mini', 'gpt-4.1-mini-2025-04-14', 'gpt-4o', 'gpt-4o-2024-08-06', 'gpt-4o-2024-11-20', 'gpt-4o-mini', 'gpt-4o-mini-2024-07-18', 'gpt-5-search-api', 'gpt-5-search-api-2025-10-14', 'gpt-5.2', 'gpt-5.2-2025-12-11', 'gpt-5.4', 'gpt-5.4-2026-03-05', 'gpt-5.4-mini', 'gpt-5.4-mini-2026-03-17', 'gpt-5.5', 'gpt-5.5-2026-04-23', 'gpt-5.6-luna', 'gpt-5.6-sol', 'gpt-5.6-terra', 'gpt-6-astra', 'gpt-6-luna', 'gpt-6-sol', 'gpt-6.1-sol'].
 	Model string `json:"model,omitempty"`
-	// Plugin.spec.prompt.provider[str]. Optional. The provider of the LLM. Defaults to openai. The provider is the vendor name for the LLM service that will be used to generate the prompt response.
+	// The name of the Provider whose LLM answers the prompt, e.g. openai. Defaults to openai.
 	Provider string `json:"provider,omitempty"`
-	// Plugin.spec.prompt.systemRole[str]. Required. The system role that the Plugin will use for the LLM text completion prompt. Be verbose and specific. Ensure that systemRole accurately conveys to the LLM how you want it to use the Plugin data that is returned. The maximum length is 32768 characters.
+	// The instructions that tell the LLM how to use the data that the plugin returns. Specific instructions give better answers. At most 32768 characters.
 	SystemRole string `json:"systemRole"`
-	// Plugin.spec.prompt.temperature[float] Optional. The temperature of the Plugin. Defaults to 1.0. Should be between 0 and 1.0. The higher the temperature, the more creative the response. The lower the temperature, the more predictable the response.
+	// How much the LLM's answers vary, from 0, the most predictable, to 1, the most creative. Defaults to 1.0.
 	Temperature *float64 `json:"temperature,omitempty"`
 }
 
-// PluginCommonSpecSelector: Smarter API Plugin Manifest - Spec - Selector class.
+// PluginCommonSpecSelector: When a plugin's tool is offered to the LLM: always, or only for prompts that contain a search term.
 type PluginCommonSpecSelector struct {
-	// Plugin.spec.selector.directive[str]: Required. the kind of selector directive to use for the Plugin. Must be one of: ['search_terms', 'always', 'llm']
+	// When the plugin's tool is offered to the LLM. One of: ['search_terms', 'always'].
 	Directive string `json:"directive"`
-	// Plugin.spec.selector.searchTerms[list]. Optional. The keyword search terms to use when the Plugin directive is 'search_terms'. Keywords are most effective when constrained to 1 or 2 words each and lists are limited to a few dozen items.
+	// The words that offer the tool to the LLM when one of them is in the prompt. Only with the directive search_terms. Terms of one or two words work best, in a list of a few dozen at most.
 	SearchTerms []string `json:"searchTerms,omitempty"`
 }
 
-// RequestHeader: Model for storing HTTP request headers.
+// RequestHeader: One HTTP header of a request, such as Accept: application/json.
 type RequestHeader struct {
-	// The name of the HTTP header.
+	// The name of the header, e.g. Accept.
 	Name string `json:"name"`
-	// The value of the HTTP header.
+	// The value of the header, e.g. application/json.
 	Value any `json:"value"`
 }
 
-// Parameter: Parameter class for parameterized Plugins.
+// Parameter: A parameter of a tool, which the LLM supplies when it calls the tool.
 //
 // This structure is
 // intended to match that which is used in the OpenAPI
@@ -120,37 +121,37 @@ type RequestHeader struct {
 // It is used to define the parameters that a plugin can accept,
 // and also for creating the function calling prompt api.
 type Parameter struct {
-	// The default value of the parameter, if any.
+	// The value that is used when the LLM supplies none.
 	Default any `json:"default,omitempty"`
-	// A description of the parameter.
+	// What the parameter means. The LLM reads it to decide which value to pass.
 	Description string `json:"description,omitempty"`
-	// A list of allowed values for the parameter. Example: ['Celsius', 'Fahrenheit']
+	// The only values that the parameter accepts. Example: ['Celsius', 'Fahrenheit'].
 	Enum []string `json:"enum,omitempty"`
-	// The name of the parameter.
+	// The name of the parameter, e.g. city.
 	Name string `json:"name"`
-	// Whether the parameter is required.
+	// Whether the LLM must supply a value. Defaults to false.
 	Required *bool `json:"required,omitempty"`
-	// The data type of the parameter (one of: string, number, integer, boolean, object, array, null).
+	// The JSON Schema data type of the parameter: string, number, integer, boolean, object, array or null.
 	Type ParameterType `json:"type"`
 }
 
-// TestValue: TestValue class for SqlPlugin and ApiPlugin test values.
+// TestValue: The value that a parameter takes when the query or request is tested.
 type TestValue struct {
-	// The name of the parameter being tested.
+	// The name of the parameter.
 	Name string `json:"name"`
-	// The test value for the parameter.
+	// The value that the parameter takes in a test.
 	Value any `json:"value"`
 }
 
-// URLParam: Model for storing url param k-v pairs.
+// URLParam: One parameter of a request's query string, such as units=metric.
 type URLParam struct {
-	// The key (ie 'name') of the url param.
+	// The name of the parameter, e.g. units.
 	Key string `json:"key"`
-	// The value for the key.
+	// The value of the parameter, e.g. metric.
 	Value any `json:"value"`
 }
 
-// Enum for parameter types.
+// The JSON Schema data types that a parameter can have.
 type ParameterType = string
 
 // SAMKind returns "ApiPlugin".

@@ -2,82 +2,81 @@
 
 package sam
 
-// ImageSearchPlugin is a manifest of the ImageSearchPlugin kind.
-//
-// Smarter API Manifest - ImageSearchPlugin Model.
+// ImageSearchPlugin is the manifest of an ImageSearchPlugin: a tool that searches the web for images.
 type ImageSearchPlugin struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Plugin.metadata[obj]: Required, the Plugin metadata.
+	// The name, description, version, tags and annotations of the Plugin.
 	Metadata PluginCommonMetadata `json:"metadata"`
-	// ImageSearchPlugin.spec[obj]: Required, the ImageSearchPlugin specification.
+	// The settings of the ImageSearchPlugin.
 	Spec ImageSearchPluginSpec `json:"spec"`
-	// Plugin.status[obj]: Optional, Read-only. Stateful status information about the Plugin.
+	// What Smarter reports about the Plugin. Read only: it is ignored when a manifest is applied.
 	Status *PluginCommonStatus `json:"status,omitempty"`
 }
 
-// ImageSearchPluginSpec: Smarter API Manifest - ImageSearchPlugin.spec.
+// ImageSearchPluginSpec: The spec of an ImageSearchPlugin manifest: the plugin fields, and the settings of the image search.
 type ImageSearchPluginSpec struct {
-	// ImageSearchPlugin.spec.imageSearchData[obj]: the image search configuration of the ImageSearchPlugin.
-	ImageSearchData *ImageSearchData `json:"imageSearchData,omitempty"`
-	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
-	Prompt PluginCommonSpecPrompt `json:"prompt"`
-	// Plugin.spec.selector[obj]: the selector logic to use for the Plugin
+	// The API key, parameters, filters and cache lifetime of the image search.
+	ImageSearchData *ImageSearchData       `json:"imageSearchData,omitempty"`
+	Prompt          PluginCommonSpecPrompt `json:"prompt"`
+	// When the plugin's tool is offered to the LLM.
 	Selector PluginCommonSpecSelector `json:"selector"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// ImageSearchData: Smarter API - ImageSearchPlugin.spec.imageSearchData.
+// ImageSearchData: The API key, parameters, filters and cache lifetime of an ImageSearchPlugin's searches.
 type ImageSearchData struct {
-	// ImageSearchPlugin.spec.apiKey[str]: the name of the Smarter Secret that contains a Brave Search API key. The api key itself is never included in the manifest.
+	// The name of the Smarter Secret that contains a Brave Search API key. The api key itself is never included in the manifest.
 	APIKey string `json:"apiKey,omitempty"`
-	// ImageSearchPlugin.spec.cacheTtl[int]: seconds to cache search results. 0 disables caching.
+	// The number of seconds for which search results are cached. 0 disables the cache.
 	CacheTTL *int `json:"cacheTtl,omitempty"`
-	// ImageSearchPlugin.spec.filters[obj]: the filters that Smarter applies to the search results.
+	// The rules by which Smarter discards images from the search results.
 	Filters *ImageSearchFilters `json:"filters,omitempty"`
-	// ImageSearchPlugin.spec.llmSearchParams[bool]: whether the LLM may set every Brave Image Search API parameter in each tool call: count (up to 20), country, search_lang, safesearch and spellcheck. searchParams are then the defaults. If false, the LLM may only lower the count.
+	// Whether the LLM may set every Brave Image Search API parameter in each tool call: count (up to 20), country, search_lang, safesearch and spellcheck. searchParams are then the defaults. If false, the LLM may only lower the count.
 	LLMSearchParams *bool `json:"llmSearchParams,omitempty"`
-	// ImageSearchPlugin.spec.queryTerms[str]: optional search terms appended to every query that the LLM sends, e.g. 'black and white photograph'. The LLM always supplies the query itself, e.g. 'formula 1 race cars', so that Brave searches for 'formula 1 race cars black and white photograph'.
+	// Optional search terms appended to every query that the LLM sends, e.g. 'black and white photograph'. The LLM always supplies the query itself, e.g. 'formula 1 race cars', so that Brave searches for 'formula 1 race cars black and white photograph'.
 	QueryTerms string `json:"queryTerms,omitempty"`
-	// ImageSearchPlugin.spec.searchParams[obj]: the Brave Image Search API query parameters.
+	// The parameters of each request to the Brave Image Search API.
 	SearchParams *ImageSearchParams `json:"searchParams,omitempty"`
-	// ImageSearchPlugin.spec.timeout[int]: seconds to wait for each web request, 1 to 60.
+	// The number of seconds to wait for each web request, from 1 to 60.
 	Timeout *int `json:"timeout,omitempty"`
-	// ImageSearchPlugin.spec.validateUrls[bool]: only return image urls that respond to a request with HTTP 200, and not with a web page. Urls are always https.
+	// Only return image urls that respond to a request with HTTP 200, and not with a web page. Urls are always https.
 	ValidateURLs *bool `json:"validateUrls,omitempty"`
 }
 
-// ImageSearchFilters: Smarter API - ImageSearchPlugin.spec.imageSearchData.filters.
+// ImageSearchFilters: The rules by which Smarter discards images from the search results.
 //
 // Smarter applies these to the Brave Image Search API's results.
 type ImageSearchFilters struct {
-	// ImageSearchPlugin.spec.filters.allowedDomains[list]: if not empty, only images from web pages on these domains, and their subdomains.
+	// If not empty, only images from web pages on these domains, and their subdomains.
 	AllowedDomains []string `json:"allowedDomains,omitempty"`
-	// ImageSearchPlugin.spec.filters.blockedDomains[list]: never images on these domains, nor from web pages on them, including their subdomains.
+	// Never images on these domains, nor from web pages on them, including their subdomains.
 	BlockedDomains []string `json:"blockedDomains,omitempty"`
-	// ImageSearchPlugin.spec.filters.fileType[str]: only images of these file types, separated by '|', e.g. jpg|png. Any of: ['jpg', 'png', 'gif', 'svg', 'webp', 'avif', 'bmp', 'ico']
+	// Only images of these file types, separated by '|', e.g. jpg|png. Any of: ['jpg', 'png', 'gif', 'svg', 'webp', 'avif', 'bmp', 'ico']
 	FileType string `json:"fileType,omitempty"`
-	// ImageSearchPlugin.spec.filters.minHeight[int]: only images at least this many pixels high. Images whose height Brave does not report are skipped.
+	// Only images at least this many pixels high. Images whose height Brave does not report are skipped.
 	MinHeight *int `json:"minHeight,omitempty"`
-	// ImageSearchPlugin.spec.filters.minWidth[int]: only images at least this many pixels wide. Images whose width Brave does not report are skipped.
+	// Only images at least this many pixels wide. Images whose width Brave does not report are skipped.
 	MinWidth *int `json:"minWidth,omitempty"`
 }
 
-// ImageSearchParams: Smarter API - ImageSearchPlugin.spec.imageSearchData.searchParams.
+// ImageSearchParams: The parameters of each request to the Brave Image Search API.
 //
-// These map 1:1 to the query parameters of the Brave Image Search API, except for “q“, the
-// query itself, which the LLM supplies. See “imageSearchData.queryTerms“.
+// These map 1:1 to the query parameters of the Brave Image Search API, except for q, the
+// query itself, which the LLM supplies. See imageSearchData.queryTerms.
 type ImageSearchParams struct {
-	// ImageSearchPlugin.spec.searchParams.count[int]: the maximum number of images per search, 1 to 20.
+	// The largest number of images that one search returns, from 1 to 20.
 	Count *int `json:"count,omitempty"`
-	// ImageSearchPlugin.spec.searchParams.country[str]: a two letter country code, e.g. us, or all for worldwide results.
+	// The two-letter code of the country whose results are preferred, e.g. us, or all for worldwide results.
 	Country string `json:"country,omitempty"`
-	// ImageSearchPlugin.spec.searchParams.safesearch[str]: adult content filtering. One of: ['off', 'strict']
+	// Adult content filtering. One of: ['off', 'strict']
 	Safesearch string `json:"safesearch,omitempty"`
-	// ImageSearchPlugin.spec.searchParams.searchLang[str]: prefer images from content in this language, e.g. en or pt-br.
+	// Prefer images from content in this language, e.g. en or pt-br.
 	SearchLang string `json:"searchLang,omitempty"`
-	// ImageSearchPlugin.spec.searchParams.spellcheck[bool]: whether Brave may correct the spelling of the query.
+	// Whether Brave may correct the spelling of the query.
 	Spellcheck *bool `json:"spellcheck,omitempty"`
 }
 

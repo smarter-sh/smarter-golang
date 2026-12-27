@@ -2,106 +2,96 @@
 
 package sam
 
-// Orchestrator is a manifest of the Orchestrator kind.
-//
-// Smarter API Manifest - Orchestrator.
+// Orchestrator is the manifest of an Orchestrator: several LLMClients that work together on one objective.
 type Orchestrator struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Orchestrator.metadata[obj]: Required, the Orchestrator metadata.
+	// The name, description, version, tags and annotations of the Orchestrator.
 	Metadata OrchestratorMetadata `json:"metadata"`
-	// Orchestrator.spec[obj]: Required, the Orchestrator specification.
+	// The settings of the Orchestrator.
 	Spec OrchestratorSpec `json:"spec"`
-	// Orchestrator.status[obj]: Optional, Read-only. Stateful status information about the Orchestrator.
+	// What Smarter reports about the Orchestrator. Read only: it is ignored when a manifest is applied.
 	Status *OrchestratorStatus `json:"status,omitempty"`
 }
 
-// OrchestratorMetadata: Smarter API Orchestrator Manifest - Metadata class.
+// OrchestratorMetadata: The metadata of an Orchestrator: the name and description of a team of LLMClients.
 type OrchestratorMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// OrchestratorSpec: Smarter API Orchestrator Manifest Orchestrator.spec.
+// OrchestratorSpec: The spec of an Orchestrator manifest, whose config lists the LLMClients and their strategy.
 type OrchestratorSpec struct {
-	// Orchestrator.spec.config[object]. The configuration for the Orchestrator.
+	// The LLMClients that work together, and the strategy that coordinates them.
 	Config OrchestratorSpecConfig `json:"config"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// OrchestratorStatus: Smarter API Orchestrator Manifest - Status class.
+// OrchestratorStatus: The owner of an Orchestrator, as smarter describe reports it.
 type OrchestratorStatus struct {
-	// Orchestrator.status.account_number: The account owner of this Orchestrator. Read only.
+	// The account number of the Orchestrator's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// Orchestrator.status.username: The Smarter user who created this Orchestrator. Read only.
+	// The username of the Orchestrator's owner. Read only.
 	Username string `json:"username"`
 }
 
-// OrchestratorSpecConfig: Spec block for an Orchestrator SAM manifest.
+// OrchestratorSpecConfig: The LLMClients of an Orchestrator, and the strategy that coordinates them.
 //
-// Mirrors smarter.apps.orchestrator.models.Orchestrator. Consumed by the
-// manifest controller to create/update the corresponding Orchestrator
-// model instance and its OrchestratorHarness memberships.
+// Some strategies require particular roles: supervisor a planner, and router a router. voting and
+// debate require at least two LLMClients.
 type OrchestratorSpecConfig struct {
-	// LLMClients (Harnesses) that participate in this Orchestrator.
+	// The LLMClients that work together, and the role of each.
 	Harnesses []OrchestratorHarnessConfig `json:"harnesses"`
-	// Whether the Orchestrator is active.
+	// Whether the Orchestrator can be run.
 	IsActive *bool `json:"isActive,omitempty"`
-	// Upper bound on orchestration loop iterations.
+	// The largest number of iterations before the Orchestrator stops.
 	MaxIterations *int `json:"maxIterations,omitempty"`
-	// How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, voting or debate. Supervisor needs a harness with role planner, router one with role router, and voting and debate at least two harnesses.
+	// How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, semantic_router, voting or debate. Supervisor needs a harness with role planner, router one with role router, semantic_router example prompts in each harness's config, and voting and debate at least two harnesses.
 	Strategy OrchestrationStrategy `json:"strategy,omitempty"`
 }
 
-// OrchestratorHarnessConfig: A single LLMClient (Harness) membership within the Orchestrator.
+// OrchestratorHarnessConfig: One of the LLMClients of an Orchestrator, and its role.
 //
-// Mirrors smarter.apps.orchestrator.models.OrchestratorHarness. The
-// llmClientName is a reference by name, not by primary key, resolved at
-// apply time: in accountNumber's account if given, which may be another
-// account, e.g. a department's, otherwise the nearest of the owner's account
-// tree (ADR-036, ADR-037).
+// llmClientName is resolved when the manifest is applied: in the account of accountNumber if it is given,
+// and otherwise to the nearest LLMClient of that name in the owner's account tree (ADR-036, ADR-037).
 type OrchestratorHarnessConfig struct {
 	// The account that the LLMClient belongs to, e.g. a department's, which the Orchestrator's owner must be able to read. Defaults to the nearest LLMClient of that name in the owner's account tree (ADR-036).
 	AccountNumber string `json:"accountNumber,omitempty"`
-	// Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist).
+	// Settings that apply to the LLMClient only in this Orchestrator, e.g. its temperature. In the semantic_router strategy, they include the LLMClient's route: utterances, a list of example prompts that it answers; threshold, the similarity to one of them that an objective must reach, from 0 to 1, 0.3 by default; and fallback, true for the one LLMClient that answers the objectives that match no route.
 	Config map[string]any `json:"config,omitempty"`
-	// Relative ordering for sequential/supervisor strategies.
+	// The position of the LLMClient in the order in which they run. Used by the sequential and supervisor strategies.
 	ExecutionOrder *int `json:"executionOrder,omitempty"`
-	// Whether this LLMClient's membership in the Orchestrator is active.
+	// Whether the LLMClient takes part. An inactive one is skipped.
 	IsActive *bool `json:"isActive,omitempty"`
-	// Name of an existing LLMClient to attach as a Harness.
+	// The name of the LLMClient.
 	LLMClientName string `json:"llmClientName"`
 	// The part this LLMClient plays in the Orchestrator: planner, executor, critic, router, summarizer or tool_caller. The supervisor strategy needs a planner, and the router strategy a router.
 	Role HarnessRole `json:"role,omitempty"`
 }
 
-// Coordination pattern the Orchestrator applies across its member LLMClients.
-//
-// Values must stay aligned with
-// smarter.apps.orchestrator.models.OrchestrationStrategy.
+// How an Orchestrator coordinates its LLMClients.
 type OrchestrationStrategy = string
 
-// Role an LLMClient (Harness) plays within an Orchestrator.
-//
-// Values must stay aligned with
-// smarter.apps.orchestrator.models.OrchestratorHarness.Role.
+// The part that an LLMClient plays in an Orchestrator.
 type HarnessRole = string
 
 // SAMKind returns "Orchestrator".

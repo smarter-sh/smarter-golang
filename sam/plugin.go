@@ -2,35 +2,40 @@
 
 package sam
 
-// Plugin is a manifest of the Plugin kind.
+// Plugin is the manifest of a static plugin, under the former name of its kind, Plugin.
 //
-// Smarter API Manifest - Plugin.
+// Deprecated: On 2027-01-01. Maintenance of this kind stops on that date, and it is planned to be removed on
+// 2028-01-01. Use the kind StaticPlugin instead.
+//
+// The two kinds have the same fields and declare the same resource. To migrate a manifest, change its kind to
+// StaticPlugin.
 type Plugin struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Plugin.metadata[obj]: Required, the Plugin metadata.
+	// The name, description, version, tags and annotations of the Plugin.
 	Metadata PluginCommonMetadata `json:"metadata"`
-	// Plugin.spec[obj]: Required, the Plugin specification.
+	// The settings of the StaticPlugin.
 	Spec PluginStaticSpec `json:"spec"`
-	// Plugin.status[obj]: Optional, Read-only. Stateful status information about the Plugin.
+	// What Smarter reports about the Plugin. Read only: it is ignored when a manifest is applied.
 	Status *PluginCommonStatus `json:"status,omitempty"`
 }
 
-// PluginStaticSpec: Smarter API Plugin Manifest Plugin.spec.
+// PluginStaticSpec: The spec of a StaticPlugin manifest: the plugin fields, and the data that the tool returns.
 type PluginStaticSpec struct {
-	// Plugin.spec.data[obj]: the json data returned by the Plugin. This should be one of the following kinds: ['api', 'static', 'skill', 'static', 'sql', 'websearch', 'imagesearch']
-	Data PluginStaticSpecData `json:"data"`
-	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
+	// The data that the tool returns to the LLM.
+	Data   PluginStaticSpecData   `json:"data"`
 	Prompt PluginCommonSpecPrompt `json:"prompt"`
-	// Plugin.spec.selector[obj]: the selector logic to use for the Plugin
+	// When the plugin's tool is offered to the LLM.
 	Selector PluginCommonSpecSelector `json:"selector"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// PluginStaticSpecData: Smarter API Plugin Manifest Plugin.spec.data.
+// PluginStaticSpecData: The facts that a StaticPlugin returns to the LLM.
 type PluginStaticSpecData struct {
-	// Plugin.spec.data.staticData[obj]: Required. The static data returned by the Plugin when the class is 'static'. LLM's are adept at understanding the context of json data structures. Try to provide granular and specific data elements.
+	// The facts that the tool returns to the LLM, as a JSON object. Specific, well-named keys help the LLM to find the right one.
 	StaticData map[string]any `json:"staticData"`
 }
 

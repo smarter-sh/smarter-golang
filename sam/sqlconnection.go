@@ -2,67 +2,67 @@
 
 package sam
 
-// SQLConnection is a manifest of the SqlConnection kind.
-//
-// Smarter API Manifest - SqlConnection Model.
+// SQLConnection is the manifest of a SqlConnection: how to reach a SQL database that already exists.
 type SQLConnection struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// SqlConnection.metadata[obj]: Required, the SqlConnection metadata.
+	// The name, description, version, tags and annotations of the SqlConnection.
 	Metadata ConnectionCommonMetadata `json:"metadata"`
-	// SqlConnection.spec[obj]: Required, the SqlConnection specification.
+	// The settings of the SqlConnection.
 	Spec SQLConnectionSpec `json:"spec"`
-	// SqlConnection.status[obj]: Optional, Read-only. Stateful status information about the SqlConnection.
+	// What Smarter reports about the SqlConnection. Read only: it is ignored when a manifest is applied.
 	Status *ConnectionCommonStatus `json:"status,omitempty"`
 }
 
-// SQLConnectionSpec: Smarter API Sql Connection Manifest Connection.spec.
+// SQLConnectionSpec: The spec of a SqlConnection manifest, which holds the connection settings.
 type SQLConnectionSpec struct {
-	// SqlConnection.spec.selector[obj]: the selector logic to use for the SqlConnection
+	// The address of the database, and the login, TLS, proxy and pool settings with which to connect to it.
 	Connection Connection `json:"connection"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// Connection: Smarter API - generic SQL Connection class.
+// Connection: The address of a SQL database, and the login, TLS, proxy and pool settings with which Smarter connects to it.
 type Connection struct {
-	// The authentication method to use for the connection. Example: 'Standard TCP/IP', 'Standard TCP/IP over SSH', 'LDAP User/Password'.
+	// How to reach the server and sign in to it. One of: ['none', 'tcpip', 'tcpip_ssh', 'ldap_user_pwd'].
 	AuthenticationMethod string `json:"authenticationMethod,omitempty"`
-	// The name of the database to connect to. Examples: 'sales' or 'mydb'.
+	// The name of the database, e.g. sales.
 	Database string `json:"database"`
-	// A valid SQL database engine. Common db_engines: ['django.db.backends.postgresql', 'django.db.backends.mysql', 'django.db.backends.oracle', 'django.db.backends.sqlite3', 'django.db.backends.mssql', 'django.db.backends.sybase']
+	// The database engine. One of: ['django.db.backends.postgresql', 'django.db.backends.mysql', 'django.db.backends.oracle', 'django.db.backends.sqlite3', 'django.db.backends.mssql', 'django.db.backends.sybase'].
 	DBEngine string `json:"dbEngine"`
-	// The remote host of the SQL connection. Should be a valid internet domain name. Example: 'localhost' or 'mysql.mycompany.com'.
+	// The hostname of the database server, e.g. mysql.example.com.
 	Hostname string `json:"hostname"`
-	// The maximum number of connections to allow beyond the pool size.
+	// The number of connections that may be opened in addition to poolSize.
 	MaxOverflow *int `json:"maxOverflow,omitempty"`
-	// The password.
+	// The name of the Secret that holds the password for the database.
 	Password string `json:"password,omitempty"`
-	// The size of the connection pool.
+	// The number of connections that are kept open for reuse.
 	PoolSize *int `json:"poolSize,omitempty"`
-	// The port of the SQL connection. Default values are assigned based on the dbEngine.
+	// The port of the database server. Defaults to the usual port of the dbEngine.
 	Port *int `json:"port,omitempty"`
-	// The remote host of the SQL proxy connection. Should be a valid internet domain name.
+	// The hostname of the SSH server or proxy through which to reach the database.
 	ProxyHost string `json:"proxyHost,omitempty"`
-	// The password for the proxy connection.
+	// The name of the Secret that holds the password for the SSH server or proxy.
 	ProxyPassword string `json:"proxyPassword,omitempty"`
-	// The port of the SQL proxy connection.
+	// The port of the SSH server or proxy.
 	ProxyPort *int `json:"proxyPort,omitempty"`
-	// The username for the proxy connection.
+	// The username for the SSH server or proxy.
 	ProxyUsername string `json:"proxyUsername,omitempty"`
-	// The known_hosts file content for verifying SSH connections.
+	// The contents of a known_hosts file, with which the SSH server's identity is verified.
 	SSHKnownHosts string `json:"sshKnownHosts,omitempty"`
-	// The Certificate Authority (CA) certificate for verifying the server.
+	// The Certificate Authority (CA) certificate that verifies the server: PEM content, beginning with -----BEGIN, never a file path. Without it, the server is verified against the system's CAs.
 	SSLCA string `json:"sslCa,omitempty"`
-	// The SSL certificate for the connection, if required.
+	// The client's SSL certificate, if the server requires one: PEM content, beginning with -----BEGIN, never a file path.
 	SSLCert string `json:"sslCert,omitempty"`
-	// The SSL key for the connection, if required.
+	// The client certificate's key: PEM content, beginning with -----BEGIN, never a file path.
 	SSLKey string `json:"sslKey,omitempty"`
-	// The timeout for the database connection in seconds. Default is 30 seconds.
+	// The number of seconds to wait for a connection. Defaults to 30.
 	Timeout *int `json:"timeout,omitempty"`
-	// Whether to use SSL/TLS for the connection.
+	// Whether to encrypt the connection with TLS.
 	UseSSL *bool `json:"useSsl,omitempty"`
-	// The database username.
+	// The username with which to sign in to the database.
 	Username string `json:"username,omitempty"`
 }
 

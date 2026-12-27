@@ -2,83 +2,154 @@
 
 package sam
 
-// User is a manifest of the User kind.
+// User is the manifest of a user: a person who can sign in to Smarter, and the accounts to which they belong.
 //
-// Smarter API Manifest - User
+// A person has one user on a platform, however many groups they belong to. An instructor who teaches two class
+// sections has one User manifest, which lists the accounts of both sections.
+//
+// smarter apply creates or changes the user that a manifest describes, which only a superuser may do, and
+// smarter describe returns the manifest of an existing user. For example:
+//
+//	apiVersion: smarter.sh/v1
+//	kind: User
+//	metadata:
+//	  name: maria
+//	  username: maria
+//	  description: Teaches Biology 101
+//	  version: 1.0.0
+//	spec:
+//	  config:
+//	    firstName: Maria
+//	    lastName: Example
+//	    email: maria@example.com
+//	    isActive: true
+//	  accounts:
+//	    - accountNumber: "1234-5678-9012"
+//	      isAccountAdmin: true
+//
+// # Fields
+//
+//   - metadata: the username, and a description of the person's role.
+//   - spec: the person's name, email address and permissions, in config, and the accounts to which they belong,
+//     in accounts.
+//   - status: what Smarter reports about the user, such as when they joined. It is read-only, and ignored in a
+//     manifest that is applied.
+//
+// A manifest never contains a password. spec.config.passwordSecret can name a Secret that contains one.
 type User struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// User.metadata[obj]: Required, the User metadata.
+	// The name, description, version, tags and annotations of the User.
 	Metadata UserMetadata `json:"metadata"`
-	// User.spec[obj]: Required, the User specification.
+	// The settings of the User.
 	Spec UserSpec `json:"spec"`
-	// User.status[obj]: Optional, Read-only. Stateful status information about the User.
+	// What Smarter reports about the User. Read only: it is ignored when a manifest is applied.
 	Status *UserStatus `json:"status,omitempty"`
 }
 
-// UserMetadata: Smarter API User Manifest - Metadata class.
+// UserMetadata: The metadata of a User manifest: the identity of the user that the manifest describes.
+//
+// username is the name with which the person signs in. apply updates the user who has it, or creates them, and
+// never changes a username. The other commands receive only a name, which they compare with the username, so give
+// name and username the same value.
+//
+// A user has no description, version, tags or annotations of their own. Smarter stores these with each of the user's
+// memberships of an account.
 type UserMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// User.metadata.username[str]. Required. The Django username of the user.
+	// The username with which the person signs in.
 	Username string `json:"username"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// UserSpec: Smarter API User Manifest User.spec.
+// UserSpec: The spec of a User manifest: who the person is, and to which accounts they belong.
+//
+// config is required, and describes the person. accounts is optional: without it, the user becomes a member of
+// the account of whoever applies the manifest.
+//
+// describe includes accounts only for a superuser, so that the administrators of one account cannot see to
+// which others a user belongs.
 type UserSpec struct {
-	// User.spec.accounts[list]. Optional. The accounts that the User belongs to, e.g. the departments of an organization, each with whether the user administers it. Omitted, the user belongs to the account of whoever applies the manifest. Apply adds each membership that is missing and updates the others, but never removes one, which would delete every resource that the user owns in that account. A superuser may list any account; anyone else only accounts that they administer.
+	// The accounts that the User belongs to, e.g. the departments of an organization, each with whether the user administers it. Omitted, the user belongs to the account of whoever applies the manifest. Apply adds each membership that is missing and updates the others, but never removes one, which would delete every resource that the user owns in that account. A superuser may list any account; anyone else only accounts that they administer.
 	Accounts []UserAccountMembership `json:"accounts,omitempty"`
-	// User.spec.config[object]. The configuration for the User.
+	// The person's name, email address, status and password.
 	Config UserSpecConfig `json:"config"`
 }
 
-// UserStatus: Smarter API User Manifest - Status class.
+// UserStatus: The status of a User manifest: facts about the user that a manifest cannot set.
+//
+// describe returns it for an existing user, and apply ignores it.
+//
+// # Fields
+//
+//   - account_number: the number of an account to which the user belongs. A user may belong to several, all of which
+//     a superuser sees in spec.accounts.
+//   - username: the username of the user that the manifest describes.
+//   - created: the date and time at which the user joined the platform.
+//   - modified: the user's last sign-in, or the same as created if they have never signed in.
 type UserStatus struct {
-	// User.status.account_number: The account owner of this User. Read only.
+	// The number of an account to which the user belongs. Read only.
 	AccountNumber string `json:"account_number"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// User.status.account_number: The Smarter user who created this User. Read only.
+	// The username with which the user signs in. Read only.
 	Username string `json:"username"`
 }
 
-// UserAccountMembership: Smarter API User Manifest User.spec.accounts[]: the user's membership of one account.
+// UserAccountMembership: One entry of a User manifest's spec.accounts: the person's membership of one account.
+//
+// A person can belong to several accounts, and have a different role in each. For example, an instructor administers
+// the accounts of the two class sections that she teaches, and is an ordinary member of the evening course in which
+// she is a student. Her manifest then has three entries.
+//
+// apply creates each membership that is missing, and updates the others. Removing an entry from the manifest does
+// not end the membership, because that would delete every resource that the person owns in the account. An account may
+// be listed only once.
 type UserAccountMembership struct {
-	// User.spec.accounts.accountNumber[str]. The number of an account that the User belongs to.
+	// The number of an account that the User belongs to.
 	AccountNumber string `json:"accountNumber"`
-	// User.spec.accounts.isAccountAdmin[bool]. Optional. Whether the User administers this account, and only this one: manages every resource in it. Default: false.
+	// Whether the User administers this account, and only this one: manages every resource in it. Default: false.
 	IsAccountAdmin *bool `json:"isAccountAdmin,omitempty"`
 }
 
-// UserSpecConfig: Smarter API User Manifest User.spec.config.
+// UserSpecConfig: The spec.config of a User manifest: the person's name, email address, status and password.
+//
+// apply copies these values onto the user, so a value that the manifest omits is replaced by its default.
+//
+//   - isActive: whether the user may sign in. The deploy and undeploy commands set the same value.
+//   - isStaff: whether the user has access to the Django admin site, and administers every account to which they
+//     belong. To give someone authority over one account only, use isAccountAdmin in spec.accounts.
+//   - passwordSecret: the name of a Secret whose value becomes the user's password each time the manifest is
+//     applied. Omit it to leave the password unchanged. describe always returns null, and never shows which Secret
+//     was used.
 type UserSpecConfig struct {
-	// User.spec.configuration.email[str]. The email address of the User.
+	// The person's email address.
 	Email string `json:"email"`
-	// User.spec.configuration.firstName[str]. Optional. The first name of the User.
+	// The person's first name.
 	FirstName string `json:"firstName,omitempty"`
-	// User.spec.configuration.isActive[bool]. Designates whether this User should be treated as active.
+	// Whether the person can sign in.
 	IsActive bool `json:"isActive"`
-	// User.spec.configuration.isStaff[bool]. Optional. Designates whether the User has admin permissions.
+	// Whether the person can use the Django admin site, and administers every account to which they belong.
 	IsStaff *bool `json:"isStaff,omitempty"`
-	// User.spec.configuration.lastName[str]. Optional. The last name of the User.
+	// The person's last name.
 	LastName string `json:"lastName,omitempty"`
-	// User.spec.configuration.passwordSecret[str]. Optional. The name of a Secret whose value becomes the User's password, each time the manifest is applied, e.g. the published password of a demonstration user. A manifest never holds a password itself. Only a superuser may set it.
+	// The name of a Secret whose value becomes the User's password, each time the manifest is applied, e.g. the published password of a demonstration user. A manifest never holds a password itself. Only a superuser may set it.
 	PasswordSecret string `json:"passwordSecret,omitempty"`
 }
 

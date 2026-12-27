@@ -8,16 +8,16 @@
 set -euo pipefail
 
 SMARTER="${1:-../smarter}"
-SOURCE="$SMARTER/docs/source/smarter-framework"
+SOURCE="$SMARTER/docs/source/smarter-framework/smarter-sdks"
 SPHINX="$SMARTER/venv/bin/python"
 [ -x "$SPHINX" ] || SPHINX=python3
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-mkdir -p "$WORK/src/smarter-framework"
-cp "$SOURCE/smarter-golang.rst" "$WORK/src/smarter-framework/"
-cp -R "$SOURCE/smarter-golang" "$WORK/src/smarter-framework/"
-printf 'project = "smarter-golang"\nextensions = []\nroot_doc = "smarter-framework/smarter-golang"\n' > "$WORK/src/conf.py"
+mkdir -p "$WORK/src/smarter-framework/smarter-sdks"
+cp "$SOURCE/smarter-golang.rst" "$WORK/src/smarter-framework/smarter-sdks/"
+cp -R "$SOURCE/smarter-golang" "$WORK/src/smarter-framework/smarter-sdks/"
+printf 'project = "smarter-golang"\nextensions = []\nroot_doc = "smarter-framework/smarter-sdks/smarter-golang"\n' > "$WORK/src/conf.py"
 
 "$SPHINX" -m sphinx -q -b html "$WORK/src" "$WORK/out" > "$WORK/log.txt" 2>&1 || true
 warnings=$(grep -v "unknown document" "$WORK/log.txt" | sed "s#$WORK/src/##" || true)

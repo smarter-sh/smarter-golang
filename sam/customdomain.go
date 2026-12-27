@@ -2,75 +2,172 @@
 
 package sam
 
-// CustomDomain is a manifest of the CustomDomain kind.
+// CustomDomain is a CustomDomain manifest: an internet domain of an organization's own, on which Smarter serves its applications.
 //
-// Smarter API Manifest - CustomDomain.
+// An LLMClient that is deployed on Smarter has an address on the platform's domain by default. With a custom domain,
+// the people who use the application see the organization's own name instead. For example, a company registers
+// example.com, and its customers chat with the LLMClient support at support.example.com. A university
+// registers ai.example.edu, and its developers call an LLM provider through the Proxy openai at
+// openai.ai.example.edu.
+//
+// The organization already owns the domain, and keeps it at its registrar. The manifest only tells Smarter which
+// domain it is. The applications on it are resources of their own: one LLMClient, and any number of Proxies. An
+// LLMClient is attached to the domain with the REST API, POST /api/v1/llm-clients/<id>/customdomains/<id>, and a
+// Proxy names it in the spec.customDomain of its own manifest.
+//
+// # From manifest to use
+//
+//  1. smarter apply creates or updates the custom domain. Nothing changes in DNS yet.
+//  2. smarter deploy registers the domain, which creates its DNS zone.
+//  3. The organization delegates the domain to Smarter, by adding the NS records in status.verificationMessage to
+//     the domain's DNS settings. This also proves that it controls the domain.
+//  4. Smarter detects the delegation, and status.verificationStatus becomes Verified. The LLMClient, if it is
+//     deployed, and the Proxies that use the domain are then served on it.
+//
+// smarter describe returns the manifest with its current status at every step.
+//
+//	apiVersion: smarter.sh/v1
+//	kind: CustomDomain
+//	metadata:
+//	  name: example_com
+//	  description: The domain of our support assistant.
+//	  version: 1.0.0
+//	spec:
+//	  config:
+//	    domainName: example.com
+//
+// # Fields
+//
+//   - metadata: the name and description of the resource.
+//   - spec: the domain name, and who may see the resource.
+//   - status: the state of the domain, such as whether it is verified. Smarter sets it, and smarter apply
+//     ignores it.
 type CustomDomain struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// CustomDomain.metadata[obj]: Required, the CustomDomain metadata.
+	// The name, description, version, tags and annotations of the CustomDomain.
 	Metadata CustomDomainMetadata `json:"metadata"`
-	// CustomDomain.spec[obj]: Required, the CustomDomain specification.
+	// The settings of the CustomDomain.
 	Spec CustomDomainSpec `json:"spec"`
-	// CustomDomain.status[obj]: Optional, Read-only. Stateful status information about the CustomDomain.
+	// What Smarter reports about the CustomDomain. Read only: it is ignored when a manifest is applied.
 	Status *CustomDomainStatus `json:"status,omitempty"`
 }
 
-// CustomDomainMetadata: Smarter API CustomDomain Manifest - Metadata class.
+// CustomDomainMetadata: The metadata of a CustomDomain manifest: how people and other manifests refer to the custom domain.
+//
+// A custom domain has two names. The domain name, such as example.com, is part of the addresses that visitors
+// use, and belongs to spec.config.domainName. The resource name in the metadata, such as example_com, is
+// what the owner uses within Smarter: in smarter describe, in the web console's list, and in the
+// spec.customDomain of a Proxy that is served on the domain.
+//
+// It is the metadata section of the manifest that smarter apply sends, and that smarter describe
+// returns.
+//
+// # Fields
+//
+//   - name: the name of the resource, in snake_case, which is unique among the owner's custom domains.
+//   - description, version, tags and annotations: descriptive information, which has no effect on how
+//     the domain is served.
 type CustomDomainMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// CustomDomainSpec: Smarter API CustomDomain Manifest - CustomDomain.spec.
+// CustomDomainSpec: The specification of a custom domain: which domain it is, and who in the account may see it.
+//
+// It is the part of a CustomDomain manifest that the owner writes, whereas Smarter writes the status. The
+// specification doesn't list the applications on the domain. Each LLMClient or Proxy refers to the custom domain,
+// and status.dependencies lists the ones that do.
+//
+// # Fields
+//
+//   - config: the domain name.
+//   - sharing: private, the default, or shared. Only the owner sees a private custom domain. The members
+//     of the owner's account also see a shared one, and can use it for their own Proxies, for example when an
+//     administrator registers one domain for a whole department.
 type CustomDomainSpec struct {
-	// CustomDomain.spec.config[object]. Required. The configuration of the CustomDomain.
+	// The domain name that the organization delegates to Smarter.
 	Config CustomDomainSpecConfig `json:"config"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// CustomDomainStatus: Smarter API CustomDomain Manifest - Status class.
+// CustomDomainStatus: The current state of a custom domain: whether applications can be served on it, and what is missing if not.
 //
-// Read only. Besides ownership, it reports the domain's AWS Route53 hosted zone, whether
-// the domain is verified, and its DNS records. The LLMClient that uses it is reported in
-// “dependencies“.
+// An organization that registers a domain must wait for a change to DNS, which can take a day to take effect. The
+// status answers the questions that arise in the meantime: which NS records to add, whether Smarter has seen them,
+// and which applications use the domain.
+//
+// smarter describe returns it as the status of the manifest. It is read-only: a status in a manifest
+// that a client applies is ignored.
+//
+// # Fields
+//
+//   - verificationStatus: Not Verified until smarter deploy registers the domain, Verifying while
+//     Smarter waits for the delegation, then Verified or Failed. LLMClients and Proxies are served on the
+//     domain only while it is Verified.
+//   - verificationMessage: the step that is incomplete, e.g. the NS records that the owner must add to the DNS
+//     settings of the root domain. It is empty once the domain is verified.
+//   - verifiedAt: the time of the last successful verification. It is empty unless the domain is verified.
+//   - awsHostedZoneId: the id of the domain's DNS zone, an AWS Route53 hosted zone. It is empty until smarter
+//     deploy registers the domain.
+//   - dnsRecords: the DNS records that Smarter created in the zone, each as <name> <ttl> <type> <value>.
+//   - dependencies: the LLMClient and the Proxies that use the domain. The domain cannot be deleted while there
+//     are any.
+//   - accountNumber and username: the account and the user name of the user who requested the description.
+//   - recordLocator, created and modified: the identifier of the resource, and the times at which it was
+//     created and last changed.
 type CustomDomainStatus struct {
-	// CustomDomain.status.accountNumber: The account owner of this CustomDomain. Read only.
+	// The account number of the CustomDomain's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// CustomDomain.status.awsHostedZoneId: The AWS Route53 hosted zone of this CustomDomain, once it is registered with smarter deploy. Read only.
+	// The AWS Route53 hosted zone of this CustomDomain, once it is registered with smarter deploy. Read only.
 	AWSHostedZoneID string `json:"awsHostedZoneId,omitempty"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// CustomDomain.status.dnsRecords: The DNS records of this CustomDomain. Read only.
+	// The DNS records of the domain's hosted zone. Read only.
 	DNSRecords []string `json:"dnsRecords,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// CustomDomain.status.username: The Smarter user who created this CustomDomain. Read only.
+	// The username of the CustomDomain's owner. Read only.
 	Username string `json:"username"`
-	// CustomDomain.status.verificationMessage: Why the domain is not verified yet, or why its verification failed. Read only.
+	// Why the domain is not verified yet, or why its verification failed. Read only.
 	VerificationMessage string `json:"verificationMessage,omitempty"`
-	// CustomDomain.status.verificationStatus: Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its TLS certificate is issued. Read only.
+	// Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its certificate issuer is ready. Read only.
 	VerificationStatus string `json:"verificationStatus,omitempty"`
-	// CustomDomain.status.verifiedAt: When the domain was verified. Read only.
+	// When the domain was verified. Read only.
 	VerifiedAt string `json:"verifiedAt,omitempty"`
 }
 
-// CustomDomainSpecConfig: Smarter API CustomDomain Manifest - CustomDomain.spec.config.
+// CustomDomainSpecConfig: The configuration of a custom domain: the domain that the organization delegates to Smarter.
+//
+// It can be a root domain, or a subdomain that is set aside for Smarter. If the organization delegates a subdomain,
+// such as ai.example.edu, its website and email on example.edu are not affected. If it delegates the root
+// domain, Smarter's zone answers for all of the domain's DNS, including the records of any website and email that
+// already use it.
+//
+// It is the spec.config section of a CustomDomain manifest.
+//
+// # Fields
+//
+//   - domainName: the domain, e.g. llmclients.example.com. It is converted to lower case, and a trailing dot
+//     is removed. It must be a valid host name. Once smarter deploy has registered the domain, it cannot be
+//     changed: create another CustomDomain instead.
 type CustomDomainSpecConfig struct {
-	// CustomDomain.spec.config.domainName[str]. Required. The domain name, e.g. 'llmclients.example.com'. It cannot be changed once the domain has been registered.
+	// The domain name, e.g. 'llmclients.example.com'. It cannot be changed once the domain has been registered.
 	DomainName string `json:"domainName"`
 }
 

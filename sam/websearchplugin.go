@@ -2,71 +2,70 @@
 
 package sam
 
-// WebsearchPlugin is a manifest of the WebsearchPlugin kind.
-//
-// Smarter API Manifest - WebsearchPlugin Model.
+// WebsearchPlugin is the manifest of a WebsearchPlugin: a tool that searches the web and reads web pages.
 type WebsearchPlugin struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Plugin.metadata[obj]: Required, the Plugin metadata.
+	// The name, description, version, tags and annotations of the Plugin.
 	Metadata PluginCommonMetadata `json:"metadata"`
-	// WebsearchPlugin.spec[obj]: Required, the WebsearchPlugin specification.
+	// The settings of the WebsearchPlugin.
 	Spec WebsearchPluginSpec `json:"spec"`
-	// Plugin.status[obj]: Optional, Read-only. Stateful status information about the Plugin.
+	// What Smarter reports about the Plugin. Read only: it is ignored when a manifest is applied.
 	Status *PluginCommonStatus `json:"status,omitempty"`
 }
 
-// WebsearchPluginSpec: Smarter API Manifest - WebsearchPlugin.spec.
+// WebsearchPluginSpec: The spec of a WebsearchPlugin manifest: the plugin fields, and the settings of the web search.
 type WebsearchPluginSpec struct {
-	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
 	Prompt PluginCommonSpecPrompt `json:"prompt"`
-	// Plugin.spec.selector[obj]: the selector logic to use for the Plugin
+	// When the plugin's tool is offered to the LLM.
 	Selector PluginCommonSpecSelector `json:"selector"`
-	// WebsearchPlugin.spec.websearchData[obj]: the web search and web fetch configuration of the WebsearchPlugin.
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
+	// The searches and page reads that the tool can make, and the domains that it may reach.
 	WebsearchData WebsearchData `json:"websearchData"`
 }
 
-// WebsearchData: Smarter API - WebsearchPlugin.spec.websearchData.
+// WebsearchData: The operations of a WebsearchPlugin, the domains that it may reach, and its cache lifetime.
 type WebsearchData struct {
-	// WebsearchPlugin.spec.allowedDomains[list]: if not empty, only these domains, and their subdomains, may be searched and read.
+	// If not empty, only these domains, and their subdomains, may be searched and read.
 	AllowedDomains []string `json:"allowedDomains,omitempty"`
-	// WebsearchPlugin.spec.blockedDomains[list]: these domains, and their subdomains, are never searched nor read.
+	// These domains, and their subdomains, are never searched nor read.
 	BlockedDomains []string `json:"blockedDomains,omitempty"`
-	// WebsearchPlugin.spec.cacheTtl[int]: seconds to cache search results and web pages. 0 disables caching.
+	// Seconds to cache search results and web pages. 0 disables caching.
 	CacheTTL *int `json:"cacheTtl,omitempty"`
-	// WebsearchPlugin.spec.fetch[obj]: enables reading web pages by URL.
+	// The settings for reading a web page by its URL. Omitted, the tool can't read pages.
 	Fetch *WebsearchFetch `json:"fetch,omitempty"`
-	// WebsearchPlugin.spec.search[obj]: enables web search. Requires a web search API key.
+	// The settings of web searches, which require a web search API key. Omitted, the tool can't search.
 	Search *WebsearchSearch `json:"search,omitempty"`
-	// WebsearchPlugin.spec.timeout[int]: seconds to wait for each web request, 1 to 60.
+	// The number of seconds to wait for each web request, from 1 to 60.
 	Timeout *int `json:"timeout,omitempty"`
 }
 
-// WebsearchFetch: Smarter API - WebsearchPlugin.spec.websearchData.fetch: reading web pages by URL.
+// WebsearchFetch: The limits within which a WebsearchPlugin reads web pages.
 type WebsearchFetch struct {
-	// WebsearchPlugin.spec.fetch.maxCharacters[int]: the maximum number of characters of a web page to return, 1000 to 100000. Longer pages are truncated.
+	// The maximum number of characters of a web page to return, 1000 to 100000. Longer pages are truncated.
 	MaxCharacters *int `json:"maxCharacters,omitempty"`
-	// WebsearchPlugin.spec.fetch.respectRobotsTxt[bool]: whether to obey websites' robots.txt files.
+	// Whether to respect the robots.txt file of each website.
 	RespectRobotsTxt *bool `json:"respectRobotsTxt,omitempty"`
 }
 
-// WebsearchSearch: Smarter API - WebsearchPlugin.spec.websearchData.search: web search, via a web search API.
+// WebsearchSearch: The web search API that a WebsearchPlugin uses, and the parameters of its searches.
 type WebsearchSearch struct {
-	// WebsearchPlugin.spec.search.apiKey[str]: the name of the Smarter Secret that contains the web search API's api key. The api key itself is never included in the manifest.
+	// The name of the Smarter Secret that contains the web search API's api key. The api key itself is never included in the manifest.
 	APIKey string `json:"apiKey"`
-	// WebsearchPlugin.spec.search.country[str]: an ISO 3166-1 alpha-2 country code, e.g. us, to localize results.
+	// An ISO 3166-1 alpha-2 country code, e.g. us, to localize results.
 	Country string `json:"country,omitempty"`
-	// WebsearchPlugin.spec.search.freshness[str]: by default, restrict results to those published within the last ['day', 'week', 'month', 'year']. The LLM can override this per search.
+	// By default, restrict results to those published within the last ['day', 'week', 'month', 'year']. The LLM can override this per search.
 	Freshness string `json:"freshness,omitempty"`
-	// WebsearchPlugin.spec.search.language[str]: an ISO 639-1 language code, e.g. en, to localize results.
+	// The ISO 639-1 code of the language of the results, e.g. en.
 	Language string `json:"language,omitempty"`
-	// WebsearchPlugin.spec.search.maxResults[int]: the maximum number of results per search, 1 to 20.
+	// The maximum number of results per search, 1 to 20.
 	MaxResults *int `json:"maxResults,omitempty"`
-	// WebsearchPlugin.spec.search.provider[str]: the web search API. One of: ['brave', 'tavily']
+	// The web search API to use. One of: ['brave', 'tavily'].
 	Provider string `json:"provider"`
-	// WebsearchPlugin.spec.search.safeSearch[str]: adult content filtering. One of: ['off', 'moderate', 'strict']
+	// Adult content filtering. One of: ['off', 'moderate', 'strict']
 	SafeSearch string `json:"safeSearch,omitempty"`
 }
 

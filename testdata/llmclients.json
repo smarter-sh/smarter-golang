@@ -19,6 +19,7 @@
       "smarter.sh/llm-client/stackademy-sql/backward-compatibility": "true",
       "smarter.sh/llm-client/stackademy-sql/note": "Uses SQL plugin to answer course catalogue questions.\nVery fast and accurate when the database is well-structured.\nLeverages cache for improved performance.\n"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",
@@ -118,6 +119,11 @@
     },
     "allowedOrigins": [],
     "staffOnly": false,
+    "authenticationMode": "anonymous",
+    "authenticationIssuer": "",
+    "authenticationAudience": "",
+    "feedbackButtons": false,
+    "feedbackSwipe": false,
     "dnsVerificationStatus": "Not Verified",
     "tlsCertificateIssuanceStatus": "No Certificate",
     "subdomain": null,
@@ -142,6 +148,7 @@
       "smarter.sh/llm-client/stackademy-api/release-date": "2024-06-15",
       "smarter.sh/llm-client/stackademy-api/backward-compatibility": "true"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",
@@ -241,6 +248,11 @@
     },
     "allowedOrigins": [],
     "staffOnly": false,
+    "authenticationMode": "anonymous",
+    "authenticationIssuer": "",
+    "authenticationAudience": "",
+    "feedbackButtons": false,
+    "feedbackSwipe": false,
     "dnsVerificationStatus": "Not Verified",
     "tlsCertificateIssuanceStatus": "No Certificate",
     "subdomain": null,

@@ -2,65 +2,153 @@
 
 package sam
 
-// Secret is a manifest of the Secret kind.
+// Secret is a Secret manifest: a password, an API key or another credential that Smarter is to keep.
 //
-// Smarter API Manifest - Secret
+// AI applications use other systems, and those systems ask who is calling. A Secret is the answer to that question,
+// kept in one safe place. It might be the API key of an organization's account with OpenAI, the password of its
+// sales database, or the access token of its CRM system.
+//
+// Other manifests refer to the Secret by its name and never contain the value, so they can be shared, and kept in a
+// Git repository. When the credential changes, only the Secret is updated, and every resource that refers to it uses
+// the new value.
+//
+//	apiVersion: smarter.sh/v1
+//	kind: Secret
+//	metadata:
+//	  name: sales_db_password
+//	  description: The read-only user of the sales database.
+//	  version: 1.0.0
+//	spec:
+//	  config:
+//	    value: <the password>
+//	    expiration_date: 2030-12-31
+//
+// # Keep this manifest private
+//
+// It is the one manifest that contains the credential in plain text. Smarter encrypts the value before it stores it,
+// but can't protect the file. Don't commit the file to a repository. Delete it, or remove the value, after smarter
+// apply.
+//
+// # Fields
+//
+// - metadata: the name and the description of the Secret.
+// - spec: the credential, when it expires, and whether the administrators of the account may manage it.
+//
+// smarter describe returns the manifest with a status section, which says when the Secret was created, changed and
+// last read. smarter apply ignores that section.
 type Secret struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Secret.metadata[obj]: Required, the Secret metadata.
+	// The name, description, version, tags and annotations of the Secret.
 	Metadata SecretMetadata `json:"metadata"`
-	// Secret.spec[obj]: Required, the Secret specification.
+	// The settings of the Secret.
 	Spec SecretSpec `json:"spec"`
-	// Secret.status[obj]: Optional, Read-only. Stateful status information about the Secret.
+	// What Smarter reports about the Secret. Read only: it is ignored when a manifest is applied.
 	Status *SecretStatus `json:"status,omitempty"`
 }
 
-// SecretMetadata: Smarter API Secret Manifest - Metadata class.
+// SecretMetadata: The metadata of a Secret manifest: the name and the description of a stored credential.
+//
+// The name is what makes a Secret usable. A Provider, a Connection or a Proxy that needs the credential contains the
+// name in its own manifest, and Smarter finds the value when it is needed. Choose a name that says what the
+// credential is for, such as openai_api_key or sales_db_password.
+//
+// None of these fields is encrypted, and lists, API responses and logs contain them. Don't write any part of the
+// credential in them.
+//
+// # Fields
+//
+//   - name: the name of the Secret, in snake_case, which is unique among the owner's Secrets. Applying a manifest
+//     with another name creates another Secret.
+//   - description, version, tags and annotations: information for people and integrations, which has
+//     no effect on how the credential is used.
 type SecretMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// Secret.metadata.name[str]. Required. The name of the secret. camelCase, no spaces, no special characters.
+	// The name of the Secret, in snake case, by which other manifests refer to it.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// SecretSpec: Smarter API Secret Manifest Secret.spec.
+// SecretSpec: The specification of a Secret: the credential, and who besides its owner may manage it.
+//
+// It is the part of the manifest that the owner writes, whereas Smarter writes the status.
+//
+// # Fields
+//
+//   - config: the credential and its expiration date.
+//   - sharing: private, the default, or shared. A private Secret can be read by its owner, and by
+//     superusers. A shared one may also be managed by the administrators of the owner's account, who can refer to it
+//     in their own resources.
+//
+// Sharing a Secret is narrower than sharing any other resource. The other members of the account, who aren't
+// administrators, still can't read it or give it to a resource that sends it to an address of their choice.
 type SecretSpec struct {
-	// Secret.spec.config[object]. The configuration for the Secret.
+	// The credential, and the date on which it expires.
 	Config SecretSpecConfig `json:"config"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// SecretStatus: Smarter API Secret Manifest - Status class (read-only, like Kubernetes status attributes).
+// SecretStatus: What Smarter reports about a stored credential: its owner, its history, and what depends on it.
+//
+// smarter describe returns it as the status of the manifest. It helps to decide whether a credential is
+// still needed, and whether it can be deleted. It is read-only: a status in a manifest that a client applies is
+// ignored.
+//
+// # Fields
+//
+//   - accountNumber and username: the account and the user name of the Secret's owner.
+//   - last_accessed: when the value was last read, or null if it never was. Describing the Secret reads the value,
+//     and therefore changes the time. Some of the platform's own reads aren't recorded.
+//   - created and modified: when the Secret was created, and when it was last saved.
+//   - dependencies: the resources that use the Secret, such as a Provider or a SqlConnection. The Secret can't be
+//     deleted with smarter delete while there are any.
+//   - recordLocator: the Secret's identifier across Smarter's reports and logs.
 type SecretStatus struct {
-	// Secret.status.account_number: The account owner of this Secret. Read only.
+	// The account number of the Secret's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// Secret.status.last_accessed: The date in which this Secret was most recently accessed. Read only.
+	// When the credential was last read, or null if it never was. Read only.
 	LastAccessed string `json:"last_accessed,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// Secret.status.account_number: The Smarter user who created this Secret. Read only.
+	// The username of the Secret's owner. Read only.
 	Username string `json:"username"`
 }
 
-// SecretSpecConfig: Smarter API Secret Manifest Secret.spec.config.
+// SecretSpecConfig: The credential that a Secret keeps, and the date on which it expires.
+//
+// It is the spec.config section of a Secret manifest. The value can be any text that another system accepts as
+// proof of identity: a password, an API key, an access token, or the whole JSON key of a cloud service account.
+//
+// # Fields
+//
+//   - value: the credential, in plain text. Smarter encrypts it before it stores it. In every response, it is
+//     masked: smarter describe returns asterisks and the last four characters, which is enough to recognize a key.
+//     A value of fewer than eight characters is masked entirely.
+//   - expiration_date: when the credential expires, as a date or a time. A time without a time zone is in UTC.
+//     Smarter doesn't delete an expired Secret, or obtain a new credential. A Proxy refuses to use an expired one. If
+//     the field is omitted for an existing Secret, the stored date is kept. expiration_date: null removes it.
+//
+// To change a credential, apply the manifest again with the new value. To change something else, e.g. the
+// description, the output of smarter describe can be applied with its masked value, which keeps the credential.
 type SecretSpecConfig struct {
-	// Secret.spec.configuration.expiration_date[str]. Optional. The expiration date of the Secret.
+	// When the credential expires, as a date or a time. A time without a time zone is in UTC.
 	ExpirationDate string `json:"expiration_date,omitempty"`
-	// Secret.spec.configuration.value[str]. Required. The unencrypted value of the Secret.
+	// The credential, in plain text. Smarter encrypts it, and masks it in every response.
 	Value string `json:"value"`
 }
 

@@ -2,85 +2,93 @@
 
 package sam
 
-// Proxy is a manifest of the Proxy kind.
-//
-// Smarter API Manifest - Proxy.
+// Proxy is the manifest of a Proxy: a governed route from an application to an LLM provider's API.
 type Proxy struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Proxy.metadata[obj]: Required, the Proxy metadata.
+	// The name, description, version, tags and annotations of the Proxy.
 	Metadata ProxyMetadata `json:"metadata"`
-	// Proxy.spec[obj]: Required, the Proxy specification.
+	// The settings of the Proxy.
 	Spec ProxySpec `json:"spec"`
-	// Proxy.status[obj]: Optional, Read-only. Stateful status information about the Proxy.
+	// What Smarter reports about the Proxy. Read only: it is ignored when a manifest is applied.
 	Status *ProxyStatus `json:"status,omitempty"`
 }
 
-// ProxyMetadata: Smarter API Proxy Manifest - Metadata class.
+// ProxyMetadata: The metadata of a Proxy.
+//
+// The proxy's URL contains its name.
 type ProxyMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// ProxySpec: Smarter API Proxy Manifest Proxy.spec.
+// ProxySpec: The spec of a Proxy manifest: the provider, and the rules that apply to every request.
 type ProxySpec struct {
-	// Proxy.spec.allowedPaths[list]: glob patterns of the paths, relative to baseUrl, that callers may use, e.g. chat/completions or models/*. Empty allows every path.
+	// Glob patterns of the paths, relative to baseUrl, that callers may use, e.g. chat/completions or models/*. Empty allows every path.
 	AllowedPaths []string `json:"allowedPaths,omitempty"`
-	// Proxy.spec.apiKey[str]: the name of the Secret that contains the provider's API key. It must belong to, or be shared with, the manifest's owner. Defaults to the Provider's API key.
+	// The name of the Secret that contains the provider's API key. It must belong to, or be shared with, the manifest's owner. Defaults to the Provider's API key.
 	APIKey string `json:"apiKey,omitempty"`
-	// Proxy.spec.auth[object]: how the provider expects its API key. Defaults to Authorization: Bearer.
+	// How the provider expects its API key. Defaults to Authorization: Bearer.
 	Auth *ProxySpecAuth `json:"auth,omitempty"`
-	// Proxy.spec.baseUrl[str]: the base URL of the provider's API, e.g. https://api.openai.com/v1/. Defaults to the Provider's base URL.
+	// The base URL of the provider's API, e.g. https://api.openai.com/v1/. Defaults to the Provider's base URL.
 	BaseURL string `json:"baseUrl,omitempty"`
-	// Proxy.spec.headers[dict]: other HTTP headers that are added to every request, e.g. anthropic-version. They replace the caller's headers of the same name.
+	// The name of a CustomDomain of the owner's account, e.g. llm_example_com, on which the Proxy is also served once the domain is verified, at https://<name>.<domain>/, e.g. https://openai.llm.example.com/, whose root is the provider's base URL. Several Proxies may share a domain. Leave it out to serve the Proxy only at /api/v1/proxy/<name>/.
+	CustomDomain string `json:"customDomain,omitempty"`
+	// The names of the Guardrails that screen the requests that the Proxy relays, and the provider's answers. Example: ['pii_redaction_input']. Each must be a Guardrail that you own, or that is shared with you, such as Smarter's built-in guardrails. Input guardrails run on the caller's latest message before it is sent to the provider: a block is refused, in the provider API's own error format, and never reaches the provider. Output guardrails run on the answer before it is returned, streamed or not: a streamed answer is then read whole before any of it is returned. Only the conversation APIs are screened: chat/completions, completions, responses, messages and Gemini's generateContent.
+	Guardrails []string `json:"guardrails,omitempty"`
+	// Other HTTP headers that are added to every request, e.g. anthropic-version. They replace the caller's headers of the same name.
 	Headers map[string]string `json:"headers,omitempty"`
-	// Proxy.spec.isActive[bool]: inactive Proxy refuse every request.
+	// Whether the Proxy forwards requests. An inactive Proxy refuses every request.
 	IsActive *bool `json:"isActive,omitempty"`
-	// Proxy.spec.provider[str]: the name of the Provider whose API the Proxy forwards to, e.g. openai. It must belong to, or be shared with, the manifest's owner.
+	// Whether the journal entry of each forwarded request keeps the request's and the response's bodies, i.e. the prompts and the completions, with their credentials redacted. Set it to false to keep only the method, path, status and token usage.
+	JournalBodies *bool `json:"journalBodies,omitempty"`
+	// The name of the Provider whose API the Proxy forwards to, e.g. openai. It must belong to, or be shared with, the manifest's owner.
 	Provider string `json:"provider"`
-	// Proxy.spec.timeout[int]: the most seconds to wait for the provider's response.
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
+	// The largest number of seconds to wait for the provider's response.
 	Timeout *int `json:"timeout,omitempty"`
 }
 
-// ProxyStatus: Smarter API Proxy Manifest - Status class.
+// ProxyStatus: The owner and URL of a Proxy, and the address to which it forwards requests.
 //
 // Read only. Besides ownership, it reports where the Proxy is, and where it forwards to.
 type ProxyStatus struct {
-	// Proxy.status.accountNumber: The account owner of this Proxy. Read only.
+	// The account number of the Proxy's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// Proxy.status.apiKeySecret: The name of the Secret whose API key is added to requests: spec.apiKey, else the Provider's. None if there is none. Read only.
+	// The name of the Secret whose API key is added to requests: spec.apiKey, else the Provider's. None if there is none. Read only.
 	APIKeySecret string `json:"apiKeySecret,omitempty"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// Proxy.status.upstreamUrl: The base URL of the provider's API, to which requests are forwarded: spec.baseUrl, else the Provider's. Read only.
+	// The base URL of the provider's API, to which requests are forwarded: spec.baseUrl, else the Provider's. Read only.
 	UpstreamURL string `json:"upstreamUrl,omitempty"`
-	// Proxy.status.url: The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK. Read only.
+	// The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK: https://<name>.<domain>/ once spec.customDomain is verified, else /api/v1/proxy/<name>/ on the platform. Read only.
 	URL string `json:"url,omitempty"`
-	// Proxy.status.username: The Smarter user who created this Proxy. Read only.
+	// The username of the Proxy's owner. Read only.
 	Username string `json:"username"`
 }
 
-// ProxySpecAuth: Spec.auth: how the provider expects its API key.
+// ProxySpecAuth: The HTTP header in which the provider expects its API key.
 type ProxySpecAuth struct {
-	// Proxy.spec.auth.header[str]: the HTTP header in which the provider expects its API key, e.g. Authorization (OpenAI), x-api-key (Anthropic) or x-goog-api-key (Google Gemini).
+	// The HTTP header in which the provider expects its API key, e.g. Authorization (OpenAI), x-api-key (Anthropic) or x-goog-api-key (Google Gemini).
 	Header string `json:"header,omitempty"`
-	// Proxy.spec.auth.scheme[str]: the prefix of the API key in the header, e.g. Bearer. Empty or null for none, e.g. for x-api-key.
+	// The prefix of the API key in the header, e.g. Bearer. Empty or null for none, e.g. for x-api-key.
 	Scheme string `json:"scheme,omitempty"`
 }
 

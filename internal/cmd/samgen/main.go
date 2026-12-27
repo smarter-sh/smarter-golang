@@ -3,7 +3,7 @@
 // The platform's SAM (Smarter Application Manifest) models are Pydantic models that depend on
 // Django, so the SDK cannot import them. The platform commits each kind's JSON Schema, generated
 // from those models, and an example manifest of each kind, in
-// smarter/smarter/apps/api/v1/contract/sam/. scripts/sync-contracts.sh copies them into
+// smarter/smarter/apps/backoffice/api/v1/contract/sam/. scripts/sync-contracts.sh copies them into
 // testdata/sam/. This command writes, into sam/:
 //
 //   - <kind>.go: the kind's struct (e.g. sam.Guardrail) and the structs of its parts,
@@ -112,6 +112,48 @@ func goName(name string) string {
 	return result
 }
 
+// The reStructuredText of the platform's descriptions that toGodoc rewrites.
+var (
+	deprecatedPattern = regexp.MustCompile(`(?m)^\.\. deprecated:: .*\n((?:[ \t]+\S.*(?:\n|$))+)`)
+	codeBlockPattern  = regexp.MustCompile(`(?m)^\.\. code-block:: .*\n\n?`)
+	literalPattern    = regexp.MustCompile(`(?m)(\S)::$`)
+	headingPattern    = regexp.MustCompile(`(?m)^\*\*(.+)\*\*$`)
+	boldPattern       = regexp.MustCompile(`\*\*([^*\n]+)\*\*`)
+	docLinkPattern    = regexp.MustCompile(":doc:`([^`<]+?) *</([^`>]+)>`")
+	rolePattern       = regexp.MustCompile(":[a-z]+:`~?(?:[\\w.]+\\.)?(\\w+)`")
+	indentPattern     = regexp.MustCompile(`(?m)^[ \t]+`)
+)
+
+// toGodoc is a description as a Go doc comment. The platform writes its descriptions in
+// reStructuredText, whose code blocks, headings, links and literals godoc would show as they are.
+func toGodoc(text string) string {
+	text = deprecatedPattern.ReplaceAllStringFunc(text, func(notice string) string {
+		body := deprecatedPattern.FindStringSubmatch(notice)[1]
+		// "Deprecated: " at the start of a paragraph is what Go's tools look for.
+		body = indentPattern.ReplaceAllString(body, "")
+		return "Deprecated: " + strings.Replace(body, "Deprecated on", "On", 1)
+	})
+	text = codeBlockPattern.ReplaceAllString(text, "")
+	text = literalPattern.ReplaceAllString(text, "$1:")
+	text = headingPattern.ReplaceAllString(text, "# $1")
+	text = boldPattern.ReplaceAllString(text, "$1")
+	text = docLinkPattern.ReplaceAllString(text, "$1 (https://docs.smarter.sh/$2.html)")
+	// a reference to the platform's Python code: its last name is enough.
+	text = rolePattern.ReplaceAllString(text, "$1")
+	return strings.ReplaceAll(text, "``", "")
+}
+
+// rootDescription is the doc comment of a kind's own struct, which starts with its name: "The
+// manifest of a Proxy: ..." becomes "Proxy is the manifest of a Proxy: ...".
+func rootDescription(name, description string) string {
+	for _, article := range []string{"The ", "A ", "An "} {
+		if rest, ok := strings.CutPrefix(description, article); ok {
+			return name + " is " + strings.ToLower(article) + rest
+		}
+	}
+	return name + ": " + description
+}
+
 // typeNameOf is the Go type name of a $defs entry: its title without the SAM prefix.
 func typeNameOf(def string) string {
 	return goName(strings.TrimPrefix(def, "SAM"))
@@ -132,8 +174,9 @@ func (g *generator) comment(text, indent string) {
 	if text == "" {
 		return
 	}
-	for _, line := range strings.Split(text, "\n") {
-		line = strings.TrimSpace(line)
+	for _, line := range strings.Split(toGodoc(text), "\n") {
+		// a line's indentation is kept: godoc shows an indented block as code.
+		line = strings.TrimRight(line, " \t")
 		if line == "" {
 			fmt.Fprintf(g.out, "%s//\n", indent)
 			continue
@@ -303,7 +346,7 @@ func (g *generator) writeStruct(name string, s *schema) {
 	}
 	description := s.Description
 	if name == goName(g.kind) {
-		description = fmt.Sprintf("%s is a manifest of the %s kind.\n\n%s", name, g.kind, description)
+		description = rootDescription(name, description)
 	} else if description != "" {
 		description = name + ": " + description
 	}
