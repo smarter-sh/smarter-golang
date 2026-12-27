@@ -807,17 +807,17 @@ type PromptChatAPIPromptResult struct {
 
 // UnmarshalJSON decodes the result, and its smarter_provider_request into the field of its api.
 func (r *PromptChatAPIPromptResult) UnmarshalJSON(data []byte) error {
-	type plain PromptChatAPIPromptResult
-	if err := json.Unmarshal(data, (*plain)(r)); err != nil {
-		return err
-	}
-	r.SmarterAnthropicRequest = nil
 	var request struct {
 		Provider JSONObject `json:"smarter_provider_request"`
 	}
 	if err := json.Unmarshal(data, &request); err != nil {
 		return err
 	}
+	type plain PromptChatAPIPromptResult
+	if err := json.Unmarshal(data, (*plain)(r)); err != nil {
+		return err
+	}
+	r.SmarterAnthropicRequest = nil
 	// Anthropic's api requires max_tokens, and OpenAI requests have max_completion_tokens instead.
 	if _, ok := request.Provider["max_tokens"]; !ok {
 		return nil

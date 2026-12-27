@@ -172,7 +172,11 @@ func TestPromptResultProviderRequest(t *testing.T) {
 		jsonEqual(t, got, want)
 	}
 	var result smarter.PromptChatAPIPromptResult
-	for _, invalid := range []string{`{"status":"x"}`, `{"smarter_provider_request":{"max_tokens":"x"}}`} {
+	for _, invalid := range []string{
+		`{"status":"x"}`,
+		`{"smarter_provider_request":"x"}`,
+		`{"smarter_provider_request":{"max_tokens":"x"}}`,
+	} {
 		if err := json.Unmarshal([]byte(invalid), &result); err == nil {
 			t.Errorf("%s: no error", invalid)
 		}
