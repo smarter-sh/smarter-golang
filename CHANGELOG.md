@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/smarter-sh/smarter-golang/compare/v1.1.1...v1.2.0) (2026-12-27)
+
+
+### Features
+
+* **sam:** add the StaticPlugin and AuthToken kinds ([#56](https://github.com/smarter-sh/smarter-golang/issues/56)) ([18683ff](https://github.com/smarter-sh/smarter-golang/commit/18683ff8f736f99046c9d16d8af0742b7f37b013)), closes [#45](https://github.com/smarter-sh/smarter-golang/issues/45)
+
 ## [1.1.1](https://github.com/smarter-sh/smarter-golang/compare/v1.1.0...v1.1.1) (2026-11-25)
 
 
