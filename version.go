@@ -4,4 +4,4 @@
 package smarter
 
 // Version is the SDK's version.
-const Version = "1.1.1"
+const Version = "1.2.0"
