@@ -2,95 +2,178 @@
 
 package sam
 
-// Account is a manifest of the Account kind.
+// Account is the manifest of an account: a group of users who belong together, whatever the group is in the real world.
 //
-// Smarter API Manifest - Account
+// An account can stand for a company, a department, a class section, a research lab, or a client of a consultancy.
+// Users belong to it, own resources in it, and share budgets and reports within it. Accounts form a tree, for example
+// with a university above its departments, so a manifest for each of them describes the whole organization.
+//
+// smarter apply creates or changes the account that a manifest describes, and smarter describe returns the
+// manifest of an existing one. Only a superuser may do either. For example:
+//
+//	apiVersion: smarter.sh/v1
+//	kind: Account
+//	metadata:
+//	  name: biology_101
+//	  description: Biology 101, Section 2
+//	  version: 1.0.0
+//	spec:
+//	  config:
+//	    companyName: Biology 101, Section 2
+//	    parent: "1234-5678-9012"
+//	    hasStudents: true
+//
+// # Fields
+//
+//   - metadata: the account's name and, optionally, its number.
+//   - spec: its contact details, its place in the tree, and what it shares.
+//   - status: what Smarter reports about it, such as when it was created. It is read-only, and ignored in a manifest
+//     that is applied.
+//
+// The users of the account are not in its manifest: each has a User manifest, which lists the accounts to which the
+// person belongs. A manifest can't delete an account, because the kind has no delete command.
 type Account struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Account.metadata[obj]: Required, the Account metadata.
+	// The name, description, version, tags and annotations of the Account.
 	Metadata AccountMetadata `json:"metadata"`
-	// Account.spec[obj]: Required, the Account specification.
+	// The settings of the Account.
 	Spec AccountSpec `json:"spec"`
-	// Account.status[obj]: Optional, Read-only. Stateful status information about the Account.
+	// What Smarter reports about the Account. Read only: it is ignored when a manifest is applied.
 	Status *AccountStatus `json:"status,omitempty"`
 }
 
-// AccountMetadata: Smarter API Account Manifest - Metadata class.
+// AccountMetadata: The metadata of an Account manifest: the account's name and, optionally, its number.
+//
+// name identifies the account to every command, such as smarter describe account acme. Other manifests refer
+// to the account by its number instead, for example in a User's spec.accounts.
+//
+// Set accountNumber when an organization applies the same manifests to several platforms, so that its accounts
+// have the same numbers on each of them. The number takes effect only when the manifest creates the account. If it
+// differs from the number of the existing account, or belongs to another account, the manifest is refused.
 type AccountMetadata struct {
-	// Account.metadata.accountNumber[str]. The 12-digit number of the Smarter Account, in the format '####-####-####'. Applying a manifest that creates the account gives it this number, so that an organization's accounts have the same numbers on every platform; omitted, a new account gets a random one. It never changes: a manifest whose number differs from its existing account's is refused.
+	// The 12-digit number of the Smarter Account, in the format '####-####-####'. Applying a manifest that creates the account gives it this number, so that an organization's accounts have the same numbers on every platform; omitted, a new account gets a random one. It never changes: a manifest whose number differs from its existing account's is refused.
 	AccountNumber string `json:"accountNumber,omitempty"`
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// AccountSpec: Smarter API Account Manifest Account.spec.
+// AccountSpec: The spec of an Account manifest, which contains only config, the account's settings.
+//
+// An account's users are not part of its manifest. Each user has a User manifest, whose spec.accounts lists the
+// accounts to which the user belongs.
 type AccountSpec struct {
-	// Account.spec.config[object]. The configuration for the Account.
+	// The account's contact details, its place in the tree of accounts, and what it shares.
 	Config AccountSpecConfig `json:"config"`
 }
 
-// AccountStatus: Smarter API Account Manifest - Status class.
+// AccountStatus: What Smarter reports about an account: when it was created and changed, and who belongs to it.
+//
+// smarter describe returns it in the manifest of the account. It is read-only: a status in a manifest that is
+// applied is ignored.
+//
+// # Fields
+//
+//   - adminAccount: the username of the account's administrator, the one with the lowest id if it has several. It is
+//     null if the account has no administrator.
+//   - recordLocator: identifies the account in Smarter's reports and budgets.
+//   - created and modified: when the account was created, and when it last changed.
+//   - dependencies: the users who belong to the account.
 type AccountStatus struct {
-	// Account.status.adminAccount: The designated Smarter admin user for this Account. Read only.
-	AdminAccount string `json:"adminAccount"`
-	// The date in which this resource was created. Read only.
+	// The username of the account's administrator. Read only.
+	AdminAccount string `json:"adminAccount,omitempty"`
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
 }
 
-// AccountSpecConfig: Smarter API Account Manifest Account.spec.config.
+// AccountSpecConfig: The settings of an account: its contact details, its place in the tree of accounts, and what it shares.
+//
+// Only companyName is required, which is the name of whatever the account stands for, such as Acme Corp or
+// Biology 101, Section 2. apply copies every setting onto the account, so a value that the manifest omits is
+// replaced by its default.
+//
+// Contact details: the name, address and telephone number, and the country, language, timezone and
+// currency that the account uses. The last four must be valid ISO 3166, BCP 47, IANA and ISO 4217 values.
+//
+// # The tree of accounts
+//
+//   - parent: the number of the account above this one, such as a department's company. Without it, the account is
+//     directly under the Smarter account, which is the root of the tree.
+//   - shareScope: the number of this account, or of one above it. Every account from there down may read this
+//     account's resources. Without it, the account shares nothing.
+//   - useSharedResources: whether this account, and every account under it, may use what accounts elsewhere in the
+//     tree share. The Smarter account's resources are always available.
+//
+// Courses: hasStudents marks the account of a course, whose users are students. A student has at most one
+// active API key in the account, and receives it by email when an administrator adds them with manage.py
+// create_user.
 type AccountSpecConfig struct {
-	// Account.spec.configuration.address1[str]. The primary address for the Account.
+	// The street address of the organization.
 	Address1 string `json:"address1,omitempty"`
-	// Account.spec.configuration.address2[str]. Optional. The secondary address for the Account.
+	// The second line of the street address, e.g. a suite or floor.
 	Address2 string `json:"address2,omitempty"`
-	// Account.spec.configuration.city[str]. The city for the Account.
+	// The city of the organization's address.
 	City string `json:"city,omitempty"`
-	// Account.spec.configuration.companyName[str]. The legal entity of your Smarter Account for invoicing and legal correspondence.
+	// The legal name of the organization, for invoices and correspondence.
 	CompanyName string `json:"companyName"`
-	// Account.spec.configuration.country[str]. The ISO 3166 country code for the Account. Default: USA.
+	// The two-letter ISO 3166 code of the organization's country. Defaults to US.
 	Country string `json:"country,omitempty"`
-	// Account.spec.configuration.currency[str]. The primary ISO 4217 currency for the Account. Default: USD.
+	// The ISO 4217 code of the organization's currency. Defaults to USD.
 	Currency string `json:"currency,omitempty"`
-	// Account.spec.configuration.language[str]. The primary BCP 47 language tag for the Account. Default: en-US.
+	// Whether this Account is a course's, whose users are students. Each of them is emailed an API key when they are added, and has at most one active key. Omitted means no.
+	HasStudents *bool `json:"hasStudents,omitempty"`
+	// The BCP 47 tag of the organization's language. Defaults to en-US.
 	Language string `json:"language,omitempty"`
-	// Account.spec.configuration.parent[str]. Optional. The account number of the Account above this one in its organization, e.g. a department's company. Omitted means directly under the Smarter account, the root of the account tree.
+	// The account number of the Account above this one in its organization, e.g. a department's company. Omitted means directly under the Smarter account, the root of the account tree.
 	Parent string `json:"parent,omitempty"`
-	// Account.spec.configuration.phoneNumber[str]. The primary phone number for the Account.
+	// The organization's main telephone number.
 	PhoneNumber string `json:"phoneNumber,omitempty"`
-	// Account.spec.configuration.postalCode[str]. The postal code for the Account.
+	// The postal code of the organization's address.
 	PostalCode string `json:"postalCode,omitempty"`
-	// Account.spec.configuration.shareScope[str]. Optional. The account number of this Account or one of its ancestors, whose whole subtree may read this account's resources, e.g. an IT department that shares its Secrets and Connections with its company. Omitted means that the account shares nothing.
+	// The account number of this Account or one of its ancestors, whose whole subtree may read this account's resources, e.g. an IT department that shares its Secrets and Connections with its company. Omitted means that the account shares nothing.
 	ShareScope string `json:"shareScope,omitempty"`
-	// Account.spec.configuration.state[str]. The state for the Account.
+	// The state or province of the organization's address.
 	State string `json:"state,omitempty"`
-	// Account.spec.configuration.timezone[str]. The primary IANA timezone for the Account. Default: America/New_York.
+	// The IANA name of the organization's time zone. Defaults to America/New_York.
 	Timezone string `json:"timezone,omitempty"`
-	// Account.spec.configuration.useSharedResources[bool]. Optional. Whether this Account, and every one under it, may use what accounts outside its own subtree share. The Smarter account's resources, e.g. its Providers, are always shared. Omitted means yes.
+	// Whether this Account, and every one under it, may use what accounts outside its own subtree share. The Smarter account's resources, e.g. its Providers, are always shared. Omitted means yes.
 	UseSharedResources *bool `json:"useSharedResources,omitempty"`
 }
 
-// Dependency: A resource that depends on the resource that a manifest describes.
+// Dependency: A reference to a dependent resource, in the status.dependencies of a manifest.
+//
+// A resource can't be deleted while other resources refer to it. status.dependencies lists them. For example, if
+// the LLMClient support_bot lists the Guardrail pii_redactor in its spec.guardrails, then describe
+// returns the Guardrail with the dependency {"kind": "LLMClient", "name": "support_bot"}. To delete the Guardrail,
+// first remove it from the LLMClient's manifest, or delete the LLMClient.
+//
+// The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+// empty, because a resource in another account refers to this one.
+//
+// # Fields
+//
+// - kind: the dependent resource's SAM kind.
+// - name: the dependent resource's name.
 type Dependency struct {
-	// kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+	// The dependent resource's SAM kind, e.g. LLMClient. Read only.
 	Kind string `json:"kind"`
-	// name[String]: The name of the resource that depends on this resource. Read only.
+	// The dependent resource's name, e.g. support_bot. Read only.
 	Name string `json:"name"`
 }
 

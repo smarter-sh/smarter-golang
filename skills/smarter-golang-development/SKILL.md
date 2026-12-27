@@ -79,7 +79,7 @@ its own requests from `cmd/api.go`. This SDK reads the same file the same way
 | `skills/`                            | These skills                                                                  |
 
 The SDK's guides live in the **platform's** repository:
-`../smarter/docs/source/smarter-framework/smarter-golang*`, and its api
+`../smarter/docs/source/smarter-framework/smarter-sdks/smarter-golang*`, and its api
 reference is pkg.go.dev. See `smarter-sphinx-docs` and `smarter-godoc`.
 
 ## Non-negotiable rules
@@ -112,7 +112,7 @@ reference is pkg.go.dev. See `smarter-sphinx-docs` and `smarter-godoc`.
    name, and says what the Python SDK's docstring says. See `smarter-godoc`.
 10. **A library never exits.** No `panic` on a caller's input, no `log.Fatal`,
     no `os.Exit`: return an error.
-11. **smarter Sphinx docs** should build the SDK's pages in the smarter/docs/source/smarter-framework/. See `smarter-sphinx-docs`.
+11. **smarter Sphinx docs** should build the SDK's pages in the smarter/docs/source/smarter-framework/smarter-sdks/. See `smarter-sphinx-docs`.
 
 ## Architecture, and why
 
@@ -169,7 +169,7 @@ one of them, and add an ADR when you make a new decision of that size.
    check in `live_test.go` if it is safe (no deploy, no destructive change to
    existing data).
 6. Run `make test`, `make test-live`, and the hooks.
-7. Update the guide in `../smarter/docs/source/smarter-framework/smarter-golang/`
+7. Update the guide in `../smarter/docs/source/smarter-framework/smarter-sdks/smarter-golang/`
    (`smarter-sphinx-docs`).
 8. If the Python SDK lacks the endpoint, say so in your summary.
 

@@ -17,6 +17,7 @@
       "smarter.sh/llmhost/builtin": "true",
       "smarter.sh/llmhost/model-card": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",
@@ -135,6 +136,7 @@
       "smarter.sh/llmhost/builtin": "true",
       "smarter.sh/llmhost/model-card": "https://huggingface.co/BAAI/bge-m3"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",

@@ -153,6 +153,32 @@ func TestLLMClientsPromptInTheWorkbench(t *testing.T) {
 	jsonEqual(t, resent, want)
 }
 
+// TestPromptResultProviderRequest checks that a prompt's provider request is read into the field of the
+// api that it is in, and encoded again as it was.
+func TestPromptResultProviderRequest(t *testing.T) {
+	openAI := `{"model":"gpt-4o-mini","messages":[{"role":"user","content":"hi"}]}`
+	anthropic := `{"model":"claude-opus-5-5","max_tokens":10,"system":"Be brief.","messages":[{"role":"user","content":"hi"}]}`
+	for _, request := range []string{openAI, anthropic} {
+		data := `{"status":200,"messages":[],"plugins":[],"tools":[],"smarter_provider_request":` + request + `}`
+		var result smarter.PromptChatAPIPromptResult
+		check(t, json.Unmarshal([]byte(data), &result))
+		equal(t, result.SmarterProviderRequest != nil, request == openAI)
+		equal(t, result.SmarterAnthropicRequest != nil, request == anthropic)
+		encoded, err := json.Marshal(result)
+		check(t, err)
+		var got, want any
+		check(t, json.Unmarshal(encoded, &got))
+		check(t, json.Unmarshal([]byte(data), &want))
+		jsonEqual(t, got, want)
+	}
+	var result smarter.PromptChatAPIPromptResult
+	for _, invalid := range []string{`{"status":"x"}`, `{"smarter_provider_request":{"max_tokens":"x"}}`} {
+		if err := json.Unmarshal([]byte(invalid), &result); err == nil {
+			t.Errorf("%s: no error", invalid)
+		}
+	}
+}
+
 func TestLLMClientsPromptElsewhereHasNoProviderRequest(t *testing.T) {
 	p := newMockPlatform(t)
 	p.route("POST", "llm-clients/5/prompt/", reply{fixture: "prompt"})

@@ -2,116 +2,121 @@
 
 package sam
 
-// Guardrail is a manifest of the Guardrail kind.
-//
-// Smarter API Manifest - Guardrail.
+// Guardrail is the manifest of a Guardrail: a rule that inspects the text between people, an LLM and its tools.
 type Guardrail struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Guardrail.metadata[obj]: Required, the Guardrail metadata.
+	// The name, description, version, tags and annotations of the Guardrail.
 	Metadata GuardrailMetadata `json:"metadata"`
-	// Guardrail.spec[obj]: Required, the Guardrail specification.
+	// The settings of the Guardrail.
 	Spec GuardrailSpec `json:"spec"`
-	// Guardrail.status[obj]: Optional, Read-only. Stateful status information about the Guardrail.
+	// What Smarter reports about the Guardrail. Read only: it is ignored when a manifest is applied.
 	Status *GuardrailStatus `json:"status,omitempty"`
 }
 
-// GuardrailMetadata: Smarter API Guardrail Manifest - Metadata class.
+// GuardrailMetadata: The metadata of a Guardrail.
+//
+// An LLMClient or Proxy lists the guardrail by name in its
+// spec.guardrails.
 type GuardrailMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// GuardrailSpec: Smarter API Guardrail Manifest Guardrail.spec.
+// GuardrailSpec: The spec of a Guardrail manifest, whose config defines the rule.
 type GuardrailSpec struct {
-	// Guardrail.spec.config[object]. The configuration for the Guardrail.
+	// When the guardrail runs, what it detects, and what it does then.
 	Config GuardrailSpecConfig `json:"config"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// GuardrailStatus: Smarter API Guardrail Manifest - Status class.
+// GuardrailStatus: The owner of a guardrail, and how often it has triggered.
 //
 // Read only. Besides ownership, it reports the guardrail's events of the last 30 days. The
-// LLMClients that use it are reported in “dependencies“.
+// LLMClients that use it are reported in dependencies.
 type GuardrailStatus struct {
-	// Guardrail.status.account_number: The account owner of this Guardrail. Read only.
+	// The account number of the Guardrail's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// Guardrail.status.blocked: how many prompts this Guardrail blocked in the last 30 days. Read only.
+	// How many prompts this Guardrail blocked in the last 30 days. Read only.
 	Blocked *int `json:"blocked,omitempty"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// Guardrail.status.errors: how many times this Guardrail failed to run in the last 30 days. Read only.
+	// How many times this Guardrail failed to run in the last 30 days. Read only.
 	Errors *int `json:"errors,omitempty"`
-	// Guardrail.status.lastTriggered: when this Guardrail last triggered. Read only.
+	// When the guardrail last detected something. Read only.
 	LastTriggered string `json:"lastTriggered,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// Guardrail.status.triggered: how many times this Guardrail triggered in the last 30 days. Read only.
+	// How many times this Guardrail triggered in the last 30 days. Read only.
 	Triggered *int `json:"triggered,omitempty"`
-	// Guardrail.status.username: The Smarter user who created this Guardrail. Read only.
+	// The username of the Guardrail's owner. Read only.
 	Username string `json:"username"`
 }
 
-// GuardrailSpecConfig: Smarter API Guardrail Manifest Guardrail.spec.config.
+// GuardrailSpecConfig: When a guardrail runs, how it detects a problem, and what it does with the text when it finds one.
 type GuardrailSpecConfig struct {
-	// Guardrail.spec.config.action[str]: what the guardrail does when it triggers. One of: ['log', 'flag', 'redact', 'transform', 'block', 'escalate'].
+	// What the guardrail does when it triggers. One of: ['log', 'flag', 'redact', 'transform', 'block', 'escalate'].
 	Action string `json:"action"`
-	// Guardrail.spec.config.caseSensitive[bool]: whether the keyword strategy is case sensitive.
+	// Whether upper and lower case must match. Only with the keyword strategy.
 	CaseSensitive *bool `json:"caseSensitive,omitempty"`
-	// Guardrail.spec.config.categories[list]: the moderation strategy's categories. Empty means all. Any of: ['harassment', 'harassment/threatening', 'hate', 'hate/threatening', 'illicit', 'illicit/violent', 'self-harm', 'self-harm/intent', 'self-harm/instructions', 'sexual', 'sexual/minors', 'violence', 'violence/graphic'].
+	// The moderation strategy's categories. Empty means all. Any of: ['harassment', 'harassment/threatening', 'hate', 'hate/threatening', 'illicit', 'illicit/violent', 'self-harm', 'self-harm/intent', 'self-harm/instructions', 'sexual', 'sexual/minors', 'violence', 'violence/graphic'].
 	Categories []string `json:"categories,omitempty"`
-	// Guardrail.spec.config.category[str]: the risk the guardrail addresses. One of: ['pii', 'secrets', 'prompt_injection', 'jailbreak', 'toxicity', 'self_harm', 'hallucination', 'off_topic', 'compliance', 'formatting', 'custom'].
+	// The risk the guardrail addresses. One of: ['pii', 'secrets', 'prompt_injection', 'jailbreak', 'toxicity', 'self_harm', 'hallucination', 'off_topic', 'compliance', 'formatting', 'custom'].
 	Category string `json:"category,omitempty"`
-	// Guardrail.spec.config.detectors[list]: the detector strategy's detectors. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment'].
+	// The built-in detectors to run. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment', 'nested_encoding']. Only with the detector strategy.
 	Detectors []string `json:"detectors,omitempty"`
-	// Guardrail.spec.config.failClosed[bool]: if true, block when the check itself fails, e.g. because the LLM provider is unavailable. If false, the failure is recorded, and the prompt continues.
+	// Whether to block the prompt when the check itself fails, e.g. because the LLM provider is unavailable. Otherwise the failure is recorded, and the prompt continues.
 	FailClosed *bool `json:"failClosed,omitempty"`
-	// Guardrail.spec.config.flags[list]: the regex strategy's flags. Any of: ['IGNORECASE', 'MULTILINE', 'DOTALL'].
+	// The flags of the regular expression. Any of: ['IGNORECASE', 'MULTILINE', 'DOTALL']. Only with the regex strategy.
 	Flags []string `json:"flags,omitempty"`
-	// Guardrail.spec.config.isActive[bool]: whether the guardrail runs.
+	// Whether the guardrail runs. An inactive guardrail is skipped.
 	IsActive *bool `json:"isActive,omitempty"`
-	// Guardrail.spec.config.judgePrompt[str]: the llm_judge strategy's prompt, with a {text} placeholder for the text to judge. Any other braces must be doubled, e.g. {{ and }}.
+	// The llm_judge strategy's prompt, with a {text} placeholder for the text to judge. Any other braces must be doubled, e.g. {{ and }}.
 	JudgePrompt string `json:"judgePrompt,omitempty"`
-	// Guardrail.spec.config.keywords[list]: the keyword strategy's words and phrases.
+	// The words and phrases to search for. Only with the keyword strategy.
 	Keywords []string `json:"keywords,omitempty"`
-	// Guardrail.spec.config.message[str]: what block returns to the user, instead of the LLM's reply.
+	// The message that the user sees in place of the LLM's reply when the guardrail blocks a prompt.
 	Message string `json:"message,omitempty"`
-	// Guardrail.spec.config.mode[str]: enforce, to take the action, or monitor, to only record what the action would have been.
+	// Whether the guardrail takes its action (enforce), or only records what the action would have been (monitor).
 	Mode string `json:"mode,omitempty"`
-	// Guardrail.spec.config.model[str]: the model of the semantic, moderation and llm_judge strategies.
+	// The model of the semantic, moderation and llm_judge strategies.
 	Model string `json:"model,omitempty"`
-	// Guardrail.spec.config.pattern[str]: the regex strategy's regular expression.
+	// Whether the regex, keyword and detector strategies also match the text as it reads with invisible characters removed, look-alike letters folded, and HTML entities, percent-encoding and base64 decoded. Defaults to true.
+	Normalize *bool `json:"normalize,omitempty"`
+	// The regular expression to search for. Only with the regex strategy.
 	Pattern string `json:"pattern,omitempty"`
-	// Guardrail.spec.config.priority[int]: the order in which guardrails run. Lower runs first.
+	// The position of the guardrail in the order in which guardrails run. Lower numbers run first.
 	Priority *int `json:"priority,omitempty"`
-	// Guardrail.spec.config.provider[str]: the name of the Smarter LLM Provider that the semantic, moderation and llm_judge strategies call. Defaults to openai.
+	// The name of the Smarter LLM Provider that the semantic, moderation and llm_judge strategies call. Defaults to openai.
 	Provider string `json:"provider,omitempty"`
-	// Guardrail.spec.config.referenceTexts[list]: the semantic strategy's examples of what to detect.
+	// Examples of the text to detect, with which the text is compared by meaning. Only with the semantic strategy.
 	ReferenceTexts []string `json:"referenceTexts,omitempty"`
-	// Guardrail.spec.config.replacement[str]: what redact and transform replace each match with. Defaults to [REDACTED], which an empty replacement also means. {label} is replaced with what matched, e.g. credit_card. For the regex strategy, transform may refer to groups, e.g. \1.
+	// What redact and transform replace each match with. Defaults to [REDACTED], which an empty replacement also means. {label} is replaced with what matched, e.g. credit_card. For the regex strategy, transform may refer to groups, e.g. \1.
 	Replacement string `json:"replacement,omitempty"`
-	// Guardrail.spec.config.severity[int]: from 1 (low) to 5 (critical), for reporting and review.
+	// The severity of a violation, from 1 (low) to 5 (critical), for reports and reviews.
 	Severity *int `json:"severity,omitempty"`
-	// Guardrail.spec.config.stage[str]: when the guardrail runs. One of: ['input', 'output', 'both'].
+	// When the guardrail runs. One of: ['input', 'output', 'tool', 'both', 'all', 'definition', 'arguments'].
 	Stage string `json:"stage"`
-	// Guardrail.spec.config.strategy[str]: how the guardrail detects. One of: ['regex', 'keyword', 'detector', 'semantic', 'moderation', 'llm_judge'].
+	// How the guardrail detects. One of: ['regex', 'keyword', 'detector', 'semantic', 'moderation', 'llm_judge'].
 	Strategy string `json:"strategy"`
-	// Guardrail.spec.config.threshold[float]: the minimum confidence, from 0 to 1, at which the semantic, moderation and llm_judge strategies trigger. Defaults to 0.8.
+	// The minimum confidence, from 0 to 1, at which the semantic, moderation and llm_judge strategies trigger. Defaults to 0.8.
 	Threshold *float64 `json:"threshold,omitempty"`
-	// Guardrail.spec.config.wholeWord[bool]: whether the keyword strategy matches whole words only.
+	// Whether a keyword must match a whole word. Only with the keyword strategy.
 	WholeWord *bool `json:"wholeWord,omitempty"`
 }
 

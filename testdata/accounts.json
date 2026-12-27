@@ -23,7 +23,8 @@
     "timezone": "UTC",
     "currency": "USD",
     "isActive": true,
-    "useSharedResources": true
+    "useSharedResources": true,
+    "hasStudents": false
   },
   {
     "id": 4,
@@ -49,6 +50,7 @@
     "timezone": null,
     "currency": "USD",
     "isActive": true,
-    "useSharedResources": true
+    "useSharedResources": true,
+    "hasStudents": false
   }
 ]

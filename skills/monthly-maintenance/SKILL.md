@@ -108,7 +108,7 @@ skills/smarter-sphinx-docs/scripts/check-sdk-pages.sh
 
 The api reference is pkg.go.dev, which updates itself from the next release
 tag. Update the SDK's guide pages in
-`../smarter/docs/source/smarter-framework/smarter-golang/` for any user-visible
+`../smarter/docs/source/smarter-framework/smarter-sdks/smarter-golang/` for any user-visible
 change (`smarter-sphinx-docs`).
 
 ### 4. Test

@@ -17,6 +17,7 @@
     "pluginClass": "static",
     "version": "0.1.0",
     "annotations": {},
+    "sharing": "private",
     "tags": [
       "Family and Medical Leave Act",
       "Family Leave",
@@ -46,6 +47,7 @@
     "pluginClass": "static",
     "version": "0.1.0",
     "annotations": {},
+    "sharing": "private",
     "tags": [
       "Dallas",
       "College Transfer",

@@ -2,167 +2,168 @@
 
 package sam
 
-// Vectorstore is a manifest of the Vectorstore kind.
-//
-// Smarter API Manifest - Vectorstore.
+// Vectorstore is the manifest of a Vectorstore: a vector database of documents, which an LLM can search by meaning.
 type Vectorstore struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Vectorstore.metadata[obj]: Required, the Vectorstore metadata.
+	// The name, description, version, tags and annotations of the Vectorstore.
 	Metadata VectorstoreMetadata `json:"metadata"`
-	// Vectorstore.spec[obj]: Required, the Vectorstore specification.
+	// The settings of the Vectorstore.
 	Spec VectorstoreSpec `json:"spec"`
-	// Vectorstore.status[obj]: Optional, Read-only. Stateful status information about the Vectorstore.
+	// What Smarter reports about the Vectorstore. Read only: it is ignored when a manifest is applied.
 	Status *VectorstoreStatus `json:"status,omitempty"`
 }
 
-// VectorstoreMetadata: Smarter API Vectorstore Manifest - Metadata class.
+// VectorstoreMetadata: The metadata of a Vectorstore.
+//
+// A Vectorsearch refers to the store by its name.
 type VectorstoreMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// VectorstoreSpec: Smarter API Vectorstore Manifest Vectorstore.spec.
+// VectorstoreSpec: The spec of a Vectorstore manifest: the database, where it runs, and how text becomes vectors.
 type VectorstoreSpec struct {
-	// Vectorstore.__init__.backend: qdrant or pinecone.
+	// The vector database: qdrant or pinecone.
 	Backend string `json:"backend"`
-	// Vectorstore.__init__.connection: managed only. The name of an ApiConnection with the service's URL and API key Secret, e.g. https://api.pinecone.io, or a Qdrant Cloud cluster's URL.
-	Connection string `json:"connection,omitempty"`
-	// Vectorstore.__init__.embeddings
+	// The name of the ApiConnection with the URL and API key of the cloud service, e.g. https://api.pinecone.io or the URL of a Qdrant Cloud cluster. Only with managed hosting.
+	Connection string                `json:"connection,omitempty"`
 	Embeddings VectorstoreEmbeddings `json:"embeddings"`
-	// Vectorstore.__init__.hosting: self_hosted, run by Smarter on Kubernetes (qdrant only), or managed, a service reached through the ApiConnection in connection.
+	// Where the database runs: self_hosted, on the platform's Kubernetes cluster (qdrant only), or managed, at a cloud service that Smarter reaches through the ApiConnection in connection.
 	Hosting string `json:"hosting,omitempty"`
-	// Vectorstore.__init__.index
+	// The index, or collection, that holds the vectors.
 	Index VectorstoreIndex `json:"index"`
-	// Vectorstore.__init__.isActive: whether it may be used.
+	// Whether the Vectorstore can be used.
 	IsActive *bool `json:"isActive,omitempty"`
-	// Vectorstore.__init__.maintenance
+	// The snapshots that Smarter takes of the database.
 	Maintenance *VectorstoreMaintenance `json:"maintenance,omitempty"`
-	// Vectorstore.__init__.pinecone: pinecone only.
+	// The cloud and region of the index. Only with the pinecone backend.
 	Pinecone *VectorstorePinecone `json:"pinecone,omitempty"`
-	// Vectorstore.__init__.selfHosted: self_hosted only.
+	// The resources of the Qdrant server. Only with self_hosted hosting.
 	SelfHosted *VectorstoreSelfHosted `json:"selfHosted,omitempty"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// VectorstoreStatus: Smarter API Vectorstore Manifest - Status class.
+// VectorstoreStatus: The state, address and contents of a Vectorstore.
 //
 // Read only.
 type VectorstoreStatus struct {
-	// Vectorstore.status.accountNumber: the owner's account. Read only.
+	// The account number of the Vectorstore's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// Vectorstore.status.apiKeySecret: the Secret with a self-hosted database's API key.
+	// The name of the Secret that holds the API key of a self-hosted database. Read only.
 	APIKeySecret string `json:"apiKeySecret,omitempty"`
-	// Vectorstore.status.attempt: the number of checks that its last deploy has made.
+	// The number of times that the last deploy has checked the database. Read only.
 	Attempt *int `json:"attempt,omitempty"`
-	// Vectorstore.status.conditions: what its database needs to be ready, as of its last deploy or check.
+	// The requirements that the database must meet to be ready, as of the last deploy or check. Read only.
 	Conditions []VectorstoreCondition `json:"conditions,omitempty"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// Vectorstore.status.deployedAt: when it was deployed. Read only.
+	// When the Vectorstore was deployed. Read only.
 	DeployedAt string `json:"deployedAt,omitempty"`
-	// Vectorstore.status.documentCount: its documents.
+	// The number of documents that have been loaded. Read only.
 	DocumentCount *int `json:"documentCount,omitempty"`
-	// Vectorstore.status.endpoint: where it is reached.
+	// The URL of the database. Read only.
 	Endpoint string `json:"endpoint,omitempty"`
-	// Vectorstore.status.indexName: the Pinecone index, or Qdrant collection.
+	// The name of the Pinecone index or Qdrant collection. Read only.
 	IndexName string `json:"indexName,omitempty"`
-	// Vectorstore.status.lastCheckedAt: when its status was last checked. Read only.
+	// When Smarter last checked the database. Read only.
 	LastCheckedAt string `json:"lastCheckedAt,omitempty"`
-	// Vectorstore.status.lastError: the last error of its last deploy, which may have been retried since.
+	// The last error of the last deploy, even if a later attempt succeeded. Read only.
 	LastError string `json:"lastError,omitempty"`
-	// Vectorstore.status.lastMaintenanceAt: when its maintenance last ran. Read only.
+	// When maintenance last ran. Read only.
 	LastMaintenanceAt string `json:"lastMaintenanceAt,omitempty"`
-	// Vectorstore.status.lastSnapshotAt: when its last snapshot was taken. Read only.
+	// When the last snapshot was taken. Read only.
 	LastSnapshotAt string `json:"lastSnapshotAt,omitempty"`
-	// Vectorstore.status.maxAttempts: the checks that a deploy makes before it fails.
+	// The number of checks after which a deploy fails. Read only.
 	MaxAttempts *int `json:"maxAttempts,omitempty"`
-	// Vectorstore.status.message: what is happening, e.g. what a deploy waits for, or why it failed.
+	// What a deploy in progress is waiting for, or why the last one failed. Read only.
 	Message string `json:"message,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// Vectorstore.status.nextRetryAt: when a deploy in progress checks again.
+	// When a deploy in progress checks the database again. Read only.
 	NextRetryAt string `json:"nextRetryAt,omitempty"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// Vectorstore.status.snapshotCount: its snapshots, or backups.
+	// The number of snapshots or backups that are kept. Read only.
 	SnapshotCount *int `json:"snapshotCount,omitempty"`
-	// Vectorstore.status.username: the owner. Read only.
+	// The username of the Vectorstore's owner. Read only.
 	Username string `json:"username"`
-	// Vectorstore.status.vectorCount: as of lastCheckedAt.
+	// The number of vectors in the database at lastCheckedAt. Read only.
 	VectorCount *int `json:"vectorCount,omitempty"`
-	// Vectorstore.status.vectorstoreStatus: pending, provisioning, ready, stopped, failed or deleting.
+	// The state of the Vectorstore: pending, provisioning, ready, stopped, failed or deleting. Read only.
 	VectorstoreStatus string `json:"vectorstoreStatus"`
 }
 
-// VectorstoreEmbeddings: Vectorstore.spec.embeddings: how documents and queries are turned into vectors.
+// VectorstoreEmbeddings: How documents and queries are split into chunks and converted to vectors.
 type VectorstoreEmbeddings struct {
-	// Vectorstore.__init__.embeddings.batchSize: chunks per embeddings request and upsert.
+	// The number of chunks in each request to the embeddings API, and in each write to the database.
 	BatchSize *int `json:"batchSize,omitempty"`
-	// Vectorstore.__init__.embeddings.chunkOverlap: characters shared by consecutive chunks.
+	// The number of characters that consecutive chunks have in common.
 	ChunkOverlap *int `json:"chunkOverlap,omitempty"`
-	// Vectorstore.__init__.embeddings.chunkSize: characters per chunk.
+	// The number of characters in each chunk of a document.
 	ChunkSize *int `json:"chunkSize,omitempty"`
-	// Vectorstore.__init__.embeddings.dimensions: ask the model for vectors of this size, if it supports it, e.g. text-embedding-3. It must equal index.dimension.
+	// The number of dimensions to request from a model that supports several, e.g. text-embedding-3-small. It must equal index.dimension.
 	Dimensions *int `json:"dimensions,omitempty"`
-	// Vectorstore.__init__.embeddings.model: the embeddings model, e.g. text-embedding-3-small.
+	// The embeddings model, e.g. text-embedding-3-small.
 	Model string `json:"model"`
-	// Vectorstore.__init__.embeddings.provider: a Provider with an OpenAI-compatible embeddings API, e.g. openai.
+	// The name of a Provider with an OpenAI-compatible embeddings API, e.g. openai.
 	Provider string `json:"provider"`
 }
 
-// VectorstoreIndex: Vectorstore.spec.index: the index (Pinecone), or collection (Qdrant), of the database.
+// VectorstoreIndex: The Pinecone index, or Qdrant collection, that holds the vectors.
 type VectorstoreIndex struct {
-	// Vectorstore.__init__.index.deletionProtection: refuse to destroy the database.
+	// Whether Smarter refuses to destroy the database.
 	DeletionProtection *bool `json:"deletionProtection,omitempty"`
-	// Vectorstore.__init__.index.dimension: of the embeddings model's vectors.
+	// The number of dimensions of each vector, which the embeddings model determines.
 	Dimension int `json:"dimension"`
-	// Vectorstore.__init__.index.metric: the distance metric.
+	// How the similarity of two vectors is measured: cosine, euclidean or dotproduct.
 	Metric string `json:"metric,omitempty"`
-	// Vectorstore.__init__.index.name: the index or collection's name, in lowercase letters, digits and hyphens. Defaults to the manifest's name, with the account number for a managed service.
+	// The index or collection's name, in lowercase letters, digits and hyphens. Defaults to the manifest's name, with the account number for a managed service.
 	Name string `json:"name,omitempty"`
 }
 
-// VectorstoreMaintenance: Vectorstore.spec.maintenance: what Celery Beat does, besides checking its status.
+// VectorstoreMaintenance: The snapshots that Smarter takes of a Vectorstore.
 type VectorstoreMaintenance struct {
-	// Vectorstore.__init__.maintenance.snapshotIntervalHours: how often.
+	// The number of hours between snapshots.
 	SnapshotIntervalHours *int `json:"snapshotIntervalHours,omitempty"`
-	// Vectorstore.__init__.maintenance.snapshotRetention: how many are kept. Older ones are deleted.
+	// The number of snapshots to keep. Older ones are deleted.
 	SnapshotRetention *int `json:"snapshotRetention,omitempty"`
-	// Vectorstore.__init__.maintenance.snapshots: take Qdrant snapshots, or Pinecone backups.
+	// Whether to take snapshots of a Qdrant database, or backups of a Pinecone one.
 	Snapshots *bool `json:"snapshots,omitempty"`
 }
 
-// VectorstorePinecone: Vectorstore.spec.pinecone: where Pinecone runs a serverless index.
+// VectorstorePinecone: The cloud and region in which Pinecone runs a serverless index.
 type VectorstorePinecone struct {
-	// Vectorstore.__init__.pinecone.cloud
+	// The cloud in which the index runs: aws, gcp or azure.
 	Cloud string `json:"cloud,omitempty"`
-	// Vectorstore.__init__.pinecone.region
+	// The cloud region in which the index runs, e.g. us-east-1.
 	Region string `json:"region,omitempty"`
 }
 
-// VectorstoreSelfHosted: Vectorstore.spec.selfHosted: the Qdrant server that Smarter runs on Kubernetes.
+// VectorstoreSelfHosted: The resources of the Qdrant server that Smarter runs on Kubernetes.
 type VectorstoreSelfHosted struct {
-	// Vectorstore.__init__.selfHosted.cpu: requested, e.g. 500m.
+	// The CPU request of the server, e.g. 500m.
 	CPU string `json:"cpu,omitempty"`
-	// Vectorstore.__init__.selfHosted.image: the Qdrant image.
+	// The container image of the Qdrant server.
 	Image string `json:"image,omitempty"`
-	// Vectorstore.__init__.selfHosted.memory: requested, e.g. 1Gi.
+	// The memory request of the server, e.g. 1Gi.
 	Memory string `json:"memory,omitempty"`
-	// Vectorstore.__init__.selfHosted.storage: the size of its volume, e.g. 10Gi.
+	// The size of the volume that holds the vectors, e.g. 10Gi.
 	Storage string `json:"storage,omitempty"`
-	// Vectorstore.__init__.selfHosted.storageClass: of its volume. Defaults to the cluster's.
+	// The Kubernetes storage class of the volume. Defaults to the cluster's default class.
 	StorageClass string `json:"storageClass,omitempty"`
 }
 
@@ -170,21 +171,21 @@ type VectorstoreSelfHosted struct {
 //
 // A deploy has several independent points of failure, e.g. a refused api key, a volume that isn't
 // bound, or a server whose image can't be pulled. Each is a condition, as in Kubernetes: its
-// “status“ is “True“ when it is met, “False“ when it isn't, and “Unknown“ before it is
-// checked. A Pinecone or Qdrant Cloud Vectorstore has the conditions “Credentials“ and “Index“,
-// and a self-hosted one also “Volume“ and “Server“.
+// status is True when it is met, False when it isn't, and Unknown before it is
+// checked. A Pinecone or Qdrant Cloud Vectorstore has the conditions Credentials and Index,
+// and a self-hosted one also Volume and Server.
 //
 // Read only.
 type VectorstoreCondition struct {
-	// Vectorstore.status.condition.lastTransitionTime: when its status last changed.
+	// When the status last changed.
 	LastTransitionTime string `json:"lastTransitionTime,omitempty"`
-	// Vectorstore.status.condition.message: what was found, for a person.
+	// The reason for the status, as a sentence.
 	Message string `json:"message,omitempty"`
-	// Vectorstore.status.condition.reason: one word, e.g. Bound or ImagePullBackOff.
+	// The reason for the status, as one word, e.g. Bound or ImagePullBackOff.
 	Reason string `json:"reason,omitempty"`
-	// Vectorstore.status.condition.status: True if it is met, False if it isn't, Unknown before it is checked.
+	// Whether the requirement is met: True, False, or Unknown until it is checked.
 	Status string `json:"status"`
-	// Vectorstore.status.condition.type: Credentials, Volume, Server or Index.
+	// The requirement that the condition describes: Credentials, Volume, Server or Index.
 	Type string `json:"type"`
 }
 

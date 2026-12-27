@@ -1,6 +1,6 @@
 ---
 name: smarter-sphinx-docs
-description: Use when adding or editing the smarter-golang SDK's guides, which live in the Smarter Project's Sphinx docs (../smarter/docs/source/smarter-framework/smarter-golang*, published to docs.smarter.sh). Covers where each page goes, why the api reference is pkg.go.dev and not a generated page, the evergreen-prose rule, and how to verify without the platform's 20-minute build.
+description: Use when adding or editing the smarter-golang SDK's guides, which live in the Smarter Project's Sphinx docs (../smarter/docs/source/smarter-framework/smarter-sdks/smarter-golang*, published to docs.smarter.sh). Covers where each page goes, why the api reference is pkg.go.dev and not a generated page, the evergreen-prose rule, and how to verify without the platform's 20-minute build.
 ---
 
 # The SDK's Sphinx Documentation
@@ -9,15 +9,15 @@ The SDK has no docs folder of its own. Its guides are a section of the
 platform's docs, in the platform's repository, beside the other SDKs', so that
 docs.smarter.sh is one site. Its api reference is pkg.go.dev (ADR-012):
 
-| Content                                        | Location                                                                                        |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| The SDK's landing page: what it is, SDK vs CLI | `../smarter/docs/source/smarter-framework/smarter-golang.rst`, in `apis-and-sdks.rst`'s toctree |
-| Guides: configuration, manifests, chat, ...    | `../smarter/docs/source/smarter-framework/smarter-golang/<topic>.rst`                           |
-| The api reference                              | pkg.go.dev, from the doc comments (`smarter-godoc`). Link it; don't copy it                     |
-| The SDK's own architecture decisions           | `doc/adr/` in this repository                                                                   |
+| Content                                        | Location                                                                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| The SDK's landing page: what it is, SDK vs CLI | `../smarter/docs/source/smarter-framework/smarter-sdks/smarter-golang.rst`, in `smarter-sdks.rst`'s toctree |
+| Guides: configuration, manifests, chat, ...    | `../smarter/docs/source/smarter-framework/smarter-sdks/smarter-golang/<topic>.rst`                          |
+| The api reference                              | pkg.go.dev, from the doc comments (`smarter-godoc`). Link it; don't copy it                                 |
+| The SDK's own architecture decisions           | `doc/adr/` in this repository                                                                               |
 
 The guides mirror the Python SDK's guides
-(`smarter-framework/smarter-python/<topic>.rst`): the same topics, in the same
+(`smarter-framework/smarter-sdks/smarter-python/<topic>.rst`): the same topics, in the same
 order, with the same examples in Go. When you change one, check whether the
 others need the same change.
 
@@ -51,7 +51,7 @@ writing for a reader new to Smarter.
 
    ```console
    cd ../smarter && skills/smarter-sphinx-docs/scripts/check-docs.sh \
-     docs/source/smarter-framework/smarter-golang.rst docs/source/smarter-framework/smarter-golang/*.rst
+     docs/source/smarter-framework/smarter-sdks/smarter-golang.rst docs/source/smarter-framework/smarter-sdks/smarter-golang/*.rst
    ```
 
 2. The reST itself, with a build of **only the SDK's pages**, which takes

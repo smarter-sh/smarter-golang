@@ -15,6 +15,7 @@
     "annotations": {
       "smarter.sh/mcpclient/documentation": "https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",
@@ -44,6 +45,10 @@
     ],
     "allowedResources": [],
     "includeInstructions": true,
+    "pinTools": true,
+    "confirmDestructive": true,
+    "sendUserId": false,
+    "trustNextCatalog": false,
     "cacheTtl": 3600,
     "isActive": true,
     "status": "connected",
@@ -75,6 +80,7 @@
     "annotations": {
       "smarter.sh/mcpclient/documentation": "https://github.com/cloudflare/mcp-server-cloudflare"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",
@@ -101,6 +107,10 @@
     ],
     "allowedResources": [],
     "includeInstructions": true,
+    "pinTools": true,
+    "confirmDestructive": true,
+    "sendUserId": false,
+    "trustNextCatalog": false,
     "cacheTtl": 3600,
     "isActive": true,
     "status": "connected",

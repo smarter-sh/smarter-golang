@@ -2,102 +2,131 @@
 
 package sam
 
-// MCPClient is a manifest of the MCPClient kind.
-//
-// Smarter API Manifest - MCPClient.
+// MCPClient is the manifest of an MCPClient: a connection to a remote MCP server, whose tools an LLM can call.
 type MCPClient struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// MCPClient.metadata[obj]: Required, the MCPClient metadata.
+	// The name, description, version, tags and annotations of the MCPClient.
 	Metadata MCPClientMetadata `json:"metadata"`
-	// MCPClient.spec[obj]: Required, the MCPClient specification.
+	// The settings of the MCPClient.
 	Spec MCPClientSpec `json:"spec"`
-	// MCPClient.status[obj]: Optional, Read-only. Stateful status information about the MCPClient.
+	// What Smarter reports about the MCPClient. Read only: it is ignored when a manifest is applied.
 	Status *MCPClientStatus `json:"status,omitempty"`
 }
 
-// MCPClientMetadata: Smarter API MCPClient Manifest - Metadata class.
+// MCPClientMetadata: The metadata of an MCPClient.
+//
+// An LLMClient lists the MCPClient by name in its spec.mcpClients.
 type MCPClientMetadata struct {
 	// Annotations, as in Kubernetes: a map of keys to string values that clients and integrations attach to a resource for their own purposes, e.g. to associate it with a resource in another system. A key is an optional DNS-subdomain prefix that names its owner, then a slash and a name of one or more slash-separated segments, e.g. 'acme.com/crm-account-id'. The prefix 'smarter.sh' and its subdomains are reserved for the Smarter Project. Values are strings: unquoted YAML scalars such as true, 42 or dates are converted to strings, and structured data belongs in a JSON string. All annotations together are limited to 256 KiB. The list of one-key maps of older manifests, e.g. [{'acme.com/crm-account-id': 'A-10042'}], is also accepted.
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// The description for this resource. Be brief. Keep it under 255 characters.
+	// The purpose of the resource, in fewer than 255 characters.
 	Description string `json:"description,omitempty"`
-	// The camelCase name of the manifest resource
+	// The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
 	Name string `json:"name"`
-	// The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+	// Labels for categorizing and finding resources. Example: ['support', 'english'].
 	Tags []string `json:"tags,omitempty"`
-	// The semantic version of the manifest. Example: 0.1.0
+	// The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
 	Version string `json:"version,omitempty"`
 }
 
-// MCPClientSpec: Smarter API MCPClient Manifest MCPClient.spec.
+// MCPClientSpec: The spec of an MCPClient manifest, whose config defines the connection.
 type MCPClientSpec struct {
-	// MCPClient.spec.config[object]. The configuration for the MCPClient.
+	// The address of the MCP server, the credential for it, and which of its tools are offered to the LLM.
 	Config MCPClientSpecConfig `json:"config"`
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
 }
 
-// MCPClientStatus: Smarter API MCPClient Manifest - Status class.
+// MCPClientStatus: The owner of an MCPClient, and the result of its last connection to the MCP server.
 //
 // Read only. Besides ownership, it reports the result of the last connection to the MCP server.
 type MCPClientStatus struct {
-	// MCPClient.status.account_number: The account owner of this MCPClient. Read only.
+	// The account number of the MCPClient's owner. Read only.
 	AccountNumber string `json:"accountNumber"`
-	// MCPClient.status.connectionStatus: the result of the last connection to the MCP server: unconfigured, connected, disconnected or error. Read only.
+	// The result of the last connection to the MCP server: unconfigured, connected, disconnected or error. Read only.
 	ConnectionStatus string `json:"connectionStatus,omitempty"`
-	// The date in which this resource was created. Read only.
+	// When the resource was created. Read only.
 	Created string `json:"created"`
-	// dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+	// The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
 	Dependencies []Dependency `json:"dependencies,omitempty"`
-	// MCPClient.status.lastConnected: when Smarter last connected to the MCP server. Read only.
+	// When Smarter last connected to the MCP server. Read only.
 	LastConnected string `json:"lastConnected,omitempty"`
-	// MCPClient.status.lastError: the error of the last failed connection, if any. Read only.
+	// The error of the last failed connection, if any. Read only.
 	LastError string `json:"lastError,omitempty"`
-	// The date in which this resource was most recently changed. Read only.
+	// When the resource was last changed. Read only.
 	Modified string `json:"modified"`
-	// MCPClient.status.protocolVersion: the MCP protocol version negotiated with the server. Read only.
+	// The MCP protocol version negotiated with the server. Read only.
 	ProtocolVersion string `json:"protocolVersion,omitempty"`
-	// recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+	// The resource's unique identifier in Smarter's reports and logs. Read only.
 	RecordLocator string `json:"recordLocator"`
-	// MCPClient.status.serverName: the name that the MCP server reported. Read only.
+	// The name that the MCP server gave for itself. Read only.
 	ServerName string `json:"serverName,omitempty"`
-	// MCPClient.status.serverVersion: the version that the MCP server reported. Read only.
+	// The version that the MCP server gave for itself. Read only.
 	ServerVersion string `json:"serverVersion,omitempty"`
-	// MCPClient.status.tools: the names of the MCP server's tools that this MCPClient offers the LLM, as of the last connection. Read only.
+	// The names of the MCP server's tools that this MCPClient offers the LLM, as of the last connection. Read only.
 	Tools []string `json:"tools,omitempty"`
-	// MCPClient.status.username: The Smarter user who created this MCPClient. Read only.
+	// The username of the MCPClient's owner. Read only.
 	Username string `json:"username"`
 }
 
-// MCPClientSpecConfig: Smarter API MCPClient Manifest MCPClient.spec.config.
+// MCPClientSpecConfig: The address of an MCP server, the credential for it, and which of its tools are offered to the LLM.
 type MCPClientSpecConfig struct {
-	// MCPClient.spec.config.allowedResources[list]: glob patterns of the resource URIs that the LLM may read, e.g. docs://example.com/* . Empty means none.
+	// Glob patterns of the resource URIs that the LLM may read, e.g. docs://example.com/* . Empty means none.
 	AllowedResources []string `json:"allowedResources,omitempty"`
-	// MCPClient.spec.config.allowedTools[list]: glob patterns of the tool names to offer the LLM, e.g. search_* . Empty means all of the tools that the server advertises.
+	// Glob patterns of the tool names to offer the LLM, e.g. search_* . Empty means all of the tools that the server advertises.
 	AllowedTools []string `json:"allowedTools,omitempty"`
-	// MCPClient.spec.config.apiKeyHeader[str]: the HTTP header that carries an api_key credential.
+	// The HTTP header that carries the API key. Only with an api_key credential.
 	APIKeyHeader string `json:"apiKeyHeader,omitempty"`
-	// MCPClient.spec.config.authType[str]: how to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token, obtained elsewhere, as a bearer token.
+	// How to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token as a bearer token: one that Smarter obtains and refreshes when the owner authorizes the MCPClient in the console, or one that the credentials Secret holds.
 	AuthType string `json:"authType,omitempty"`
-	// MCPClient.spec.config.cacheTtl[int]: seconds to cache the MCP server's tools, instructions and capabilities, and the results of its read-only tools and resource reads. 0 disables caching.
+	// Seconds to cache the MCP server's tools, instructions and capabilities, and the results of its read-only tools and resource reads. 0 disables caching.
 	CacheTTL *int `json:"cacheTtl,omitempty"`
-	// MCPClient.spec.config.credentials[str]: the name of the Smarter Secret containing the credential. Required unless authType is none.
+	// Also ask the user before each call of a tool that the server doesn't mark read-only (readOnlyHint), or marks destructive (destructiveHint). The hints come from the server, so they can only add tools to requireConfirmation, never remove one.
+	ConfirmDestructive *bool `json:"confirmDestructive,omitempty"`
+	// The name of the Smarter Secret containing the credential. Required unless authType is none.
 	Credentials string `json:"credentials,omitempty"`
-	// MCPClient.spec.config.endpointUrl[str]: the https URL of the MCP server's endpoint.
+	// The https URL of the MCP server's endpoint.
 	EndpointURL string `json:"endpointUrl"`
-	// MCPClient.spec.config.headers[dict]: optional, non-secret HTTP headers to send to the MCP server. Credentials belong in a Smarter Secret, via credentials.
+	// Additional HTTP headers to send to the MCP server. They are not encrypted, so a credential belongs in a Secret, which credentials names.
 	Headers map[string]string `json:"headers,omitempty"`
-	// MCPClient.spec.config.includeInstructions[bool]: add the MCP server's instructions to the system prompt.
+	// Whether to add the MCP server's own instructions to the system prompt.
 	IncludeInstructions *bool `json:"includeInstructions,omitempty"`
-	// MCPClient.spec.config.isActive[bool]: whether LLMClients use this MCPClient.
+	// Whether the tools of the MCP server are offered to LLMClients.
 	IsActive *bool `json:"isActive,omitempty"`
-	// MCPClient.spec.config.priority[int]: the order in which an LLMClient's MCPClients are offered to the LLM. Lower runs first.
+	// For authType oauth2, how Smarter authorizes the MCPClient when its owner chooses Authorize in the console. Optional: without it, Smarter registers itself and requests the scopes that the server asks for.
+	Oauth *MCPClientOAuthConfig `json:"oauth,omitempty"`
+	// Offer the LLM a tool, and the server's instructions, only in a definition that was approved. The first definitions that Smarter reads are approved on sight; a tool whose description, schema or hints change later, or a new tool, waits for the owner's approval.
+	PinTools *bool `json:"pinTools,omitempty"`
+	// The position of the MCPClient in the order in which an LLMClient's MCPClients are offered to the LLM. Lower numbers come first.
 	Priority *int `json:"priority,omitempty"`
-	// MCPClient.spec.config.timeout[int]: seconds to wait for the MCP server to connect and respond.
+	// Glob patterns of the tool names whose every call waits for an approver of the LLMClient's account, e.g. delete_* . The prompt waits until an approver allows or denies the call in the web console, or the request expires; a denied call never runs. The LLMClient's spec.config.approval says who the approvers are.
+	RequireApproval []string `json:"requireApproval,omitempty"`
+	// Glob patterns of the tool names that run only after the user allows each call, e.g. create_* . Smarter pauses the prompt and asks; a denied call never runs.
+	RequireConfirmation []string `json:"requireConfirmation,omitempty"`
+	// Tell the MCP server who the chat's signed-in user is, with the X-Smarter-User-ID header of each tool call and resource read. The server's tools are then offered to the LLM only in authenticated sessions. Turn it on only for a server that you trust with your users' ids.
+	SendUserID *bool `json:"sendUserId,omitempty"`
+	// The number of seconds to wait for the MCP server to connect and respond.
 	Timeout *int `json:"timeout,omitempty"`
-	// MCPClient.spec.config.transport[str]: the MCP transport. One of: ['http', 'sse']. http is Streamable HTTP, and sse is the legacy HTTP+SSE transport.
+	// The MCP transport. One of: ['http', 'sse']. http is Streamable HTTP, and sse is the legacy HTTP+SSE transport.
 	Transport string `json:"transport,omitempty"`
+}
+
+// MCPClientOAuthConfig: The OAuth settings with which Smarter obtains access to an MCP server.
+//
+// The console's Authorize action runs the MCP authorization specification's flow: OAuth 2.1 with PKCE, the
+// server's protected resource metadata (RFC 9728) and its authorization server's metadata (RFC 8414), and tokens
+// bound to the server (RFC 8707). Smarter registers itself as a client (RFC 7591) unless clientId is set. See
+// oauth.
+type MCPClientOAuthConfig struct {
+	// The client id that the authorization server issued to Smarter, for a server without Dynamic Client Registration. By default, Smarter registers itself.
+	ClientID string `json:"clientId,omitempty"`
+	// The name of the Smarter Secret that holds clientId's client secret, if it has one.
+	ClientSecret string `json:"clientSecret,omitempty"`
+	// The scopes to request, separated by spaces. By default, those that the MCP server asks for.
+	Scope string `json:"scope,omitempty"`
 }
 
 // SAMKind returns "MCPClient".

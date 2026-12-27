@@ -24,52 +24,82 @@ import (
 
 // mirrors maps each platform contract model to the Go type that mirrors it.
 var mirrors = map[string]any{
-	"PromptChatApiTextPart":           smarter.PromptChatAPIContentPart{},
-	"PromptChatApiImagePart":          smarter.PromptChatAPIContentPart{},
-	"PromptChatApiAudioPart":          smarter.PromptChatAPIContentPart{},
-	"PromptChatApiFilePart":           smarter.PromptChatAPIContentPart{},
-	"PromptChatApiRefusalPart":        smarter.PromptChatAPIContentPart{},
-	"PromptChatApiImageUrl":           smarter.PromptChatAPIImageURL{},
-	"PromptChatApiInputAudio":         smarter.PromptChatAPIInputAudio{},
-	"PromptChatApiFileRef":            smarter.PromptChatAPIFileRef{},
-	"PromptChatApiFunctionCall":       smarter.PromptChatAPIFunctionCall{},
-	"PromptChatApiToolCall":           smarter.PromptChatAPIToolCall{},
-	"PromptChatApiMessage":            smarter.PromptChatAPIMessage{},
-	"PromptChatApiJournalMetadata":    smarter.PromptChatAPIJournalMetadata{},
-	"PromptChatApiErrorBody":          smarter.PromptChatAPIErrorBody{},
-	"PromptChatApiErrorResponse":      smarter.PromptChatAPIErrorResponse{},
-	"PromptChatApiStyleSection":       smarter.PromptChatAPIStyleSection{},
-	"PromptChatApiStyles":             smarter.PromptChatAPIStyles{},
-	"PromptChatApiLLMClient":          smarter.PromptChatAPILLMClient{},
-	"PromptChatApiPluginMeta":         smarter.PromptChatAPIPluginMeta{},
-	"PromptChatApiLLMClientPlugin":    smarter.PromptChatAPILLMClientPlugin{},
-	"PromptChatApiLLMClientExtension": smarter.PromptChatAPILLMClientExtension{},
-	"PromptChatApiPromptRequest":      smarter.PromptChatAPIPromptRequest{},
-	"PromptChatApiLLMClientRequest":   smarter.PromptChatAPILLMClientRequest{},
-	"PromptChatApiPromptToolCall":     smarter.PromptChatAPIPromptToolCall{},
-	"PromptChatApiPromptPluginUsage":  smarter.PromptChatAPIPromptPluginUsage{},
-	"PromptChatApiPluginSelection":    smarter.PromptChatAPIPluginSelection{},
-	"PromptChatApiHistory":            smarter.PromptChatAPIHistory{},
-	"PromptChatApiMetaData":           smarter.PromptChatAPIMetaData{},
-	"PromptChatApiListMetaData":       smarter.PromptChatAPIListMetaData{},
-	"PromptChatApiPluginList":         smarter.PromptChatAPIPluginList{},
-	"PromptChatApiExtensionList":      smarter.PromptChatAPIExtensionList{},
-	"PromptChatApiConfig":             smarter.PromptChatAPIConfig{},
-	"PromptChatApiConfigRequest":      smarter.PromptChatAPIConfigRequest{},
-	"PromptChatApiConfigResponse":     smarter.PromptChatAPIConfigResponse{},
-	"PromptChatApiProviderRequest":    smarter.PromptChatAPIProviderRequest{},
-	"PromptChatApiChoice":             smarter.PromptChatAPIChoice{},
-	"PromptChatApiTokenDetails":       smarter.PromptChatAPITokenDetails{},
-	"PromptChatApiUsage":              smarter.PromptChatAPIUsage{},
-	"PromptChatApiCompletion":         smarter.PromptChatAPICompletion{},
-	"PromptChatApiPromptResult":       smarter.PromptChatAPIPromptResult{},
-	"PromptChatApiPromptResponse":     smarter.PromptChatAPIPromptResponse{},
-	"PromptChatApiProgressEvent":      smarter.PromptChatAPIProgressEvent{},
-	"PromptChatApiProgressResult":     smarter.PromptChatAPIProgressResult{},
-	"SAMJournalApiMetadata":           smarter.SAMJournalAPIMetadata{},
-	"SAMJournalApiErrorBody":          smarter.SAMJournalAPIErrorBody{},
-	"SAMJournalApiEnvelope":           smarter.SAMJournalAPIEnvelope{},
-	"SAMJournalApiErrorResponse":      smarter.SAMJournalAPIErrorResponse{},
+	"PromptChatApiTextPart":              smarter.PromptChatAPIContentPart{},
+	"PromptChatApiImagePart":             smarter.PromptChatAPIContentPart{},
+	"PromptChatApiAudioPart":             smarter.PromptChatAPIContentPart{},
+	"PromptChatApiFilePart":              smarter.PromptChatAPIContentPart{},
+	"PromptChatApiRefusalPart":           smarter.PromptChatAPIContentPart{},
+	"PromptChatApiImageUrl":              smarter.PromptChatAPIImageURL{},
+	"PromptChatApiInputAudio":            smarter.PromptChatAPIInputAudio{},
+	"PromptChatApiFileRef":               smarter.PromptChatAPIFileRef{},
+	"PromptChatApiFunctionCall":          smarter.PromptChatAPIFunctionCall{},
+	"PromptChatApiToolCall":              smarter.PromptChatAPIToolCall{},
+	"PromptChatApiMessage":               smarter.PromptChatAPIMessage{},
+	"PromptChatApiJournalMetadata":       smarter.PromptChatAPIJournalMetadata{},
+	"PromptChatApiErrorBody":             smarter.PromptChatAPIErrorBody{},
+	"PromptChatApiErrorResponse":         smarter.PromptChatAPIErrorResponse{},
+	"PromptChatApiStyleSection":          smarter.PromptChatAPIStyleSection{},
+	"PromptChatApiStyles":                smarter.PromptChatAPIStyles{},
+	"PromptChatApiLLMClient":             smarter.PromptChatAPILLMClient{},
+	"PromptChatApiPluginMeta":            smarter.PromptChatAPIPluginMeta{},
+	"PromptChatApiLLMClientPlugin":       smarter.PromptChatAPILLMClientPlugin{},
+	"PromptChatApiLLMClientExtension":    smarter.PromptChatAPILLMClientExtension{},
+	"PromptChatApiPromptRequest":         smarter.PromptChatAPIPromptRequest{},
+	"PromptChatApiLLMClientRequest":      smarter.PromptChatAPILLMClientRequest{},
+	"PromptChatApiPromptToolCall":        smarter.PromptChatAPIPromptToolCall{},
+	"PromptChatApiPromptPluginUsage":     smarter.PromptChatAPIPromptPluginUsage{},
+	"PromptChatApiPluginSelection":       smarter.PromptChatAPIPluginSelection{},
+	"PromptChatApiHistory":               smarter.PromptChatAPIHistory{},
+	"PromptChatApiMetaData":              smarter.PromptChatAPIMetaData{},
+	"PromptChatApiListMetaData":          smarter.PromptChatAPIListMetaData{},
+	"PromptChatApiPluginList":            smarter.PromptChatAPIPluginList{},
+	"PromptChatApiExtensionList":         smarter.PromptChatAPIExtensionList{},
+	"PromptChatApiConfig":                smarter.PromptChatAPIConfig{},
+	"PromptChatApiConfigRequest":         smarter.PromptChatAPIConfigRequest{},
+	"PromptChatApiConfigResponse":        smarter.PromptChatAPIConfigResponse{},
+	"PromptChatApiProviderRequest":       smarter.PromptChatAPIProviderRequest{},
+	"PromptChatApiChoice":                smarter.PromptChatAPIChoice{},
+	"PromptChatApiTokenDetails":          smarter.PromptChatAPITokenDetails{},
+	"PromptChatApiUsage":                 smarter.PromptChatAPIUsage{},
+	"PromptChatApiCompletion":            smarter.PromptChatAPICompletion{},
+	"PromptChatApiPromptResult":          smarter.PromptChatAPIPromptResult{},
+	"PromptChatApiPromptResponse":        smarter.PromptChatAPIPromptResponse{},
+	"PromptChatApiProgressEvent":         smarter.PromptChatAPIProgressEvent{},
+	"PromptChatApiProgressResult":        smarter.PromptChatAPIProgressResult{},
+	"PromptChatApiImageURL":              smarter.PromptChatAPIImageURL{},
+	"PromptChatApiAttachment":            smarter.PromptChatAPIAttachment{},
+	"PromptChatApiFeedbackSettings":      smarter.PromptChatAPIFeedbackSettings{},
+	"PromptChatApiToolDecision":          smarter.PromptChatAPIToolDecision{},
+	"PromptChatApiToolConfirmation":      smarter.PromptChatAPIToolConfirmation{},
+	"PromptChatApiContentChoiceOption":   smarter.PromptChatAPIContentChoiceOption{},
+	"PromptChatApiContentChoiceAnswer":   smarter.PromptChatAPIContentChoiceAnswer{},
+	"PromptChatApiContentChoice":         smarter.PromptChatAPIContentChoice{},
+	"PromptChatApiSmarterContentChoice":  smarter.PromptChatAPISmarterContentChoice{},
+	"PromptChatApiCartLine":              smarter.PromptChatAPICartLine{},
+	"PromptChatApiCart":                  smarter.PromptChatAPICart{},
+	"PromptChatApiInterviewProgress":     smarter.PromptChatAPIInterviewProgress{},
+	"PromptChatApiExperimentVariant":     smarter.PromptChatAPIExperimentVariant{},
+	"PromptChatApiFeedback":              smarter.PromptChatAPIFeedback{},
+	"PromptChatApiSmarterFeedback":       smarter.PromptChatAPISmarterFeedback{},
+	"PromptChatApiAnthropicMessage":      smarter.PromptChatAPIAnthropicMessage{},
+	"PromptChatApiAnthropicRequest":      smarter.PromptChatAPIAnthropicRequest{},
+	"PromptChatApiFeedbackRequest":       smarter.PromptChatAPIFeedbackRequest{},
+	"PromptChatApiPickRequest":           smarter.PromptChatAPIPickRequest{},
+	"PromptChatApiForgetRequest":         smarter.PromptChatAPIForgetRequest{},
+	"PromptChatApiFeedbackResponse":      smarter.PromptChatAPIFeedbackResponse{},
+	"PromptChatApiRecording":             smarter.PromptChatAPIRecording{},
+	"PromptChatApiTranscriptionRequest":  smarter.PromptChatAPITranscriptionRequest{},
+	"PromptChatApiTranscript":            smarter.PromptChatAPITranscript{},
+	"PromptChatApiSmarterTranscript":     smarter.PromptChatAPISmarterTranscript{},
+	"PromptChatApiTranscriptionResponse": smarter.PromptChatAPITranscriptionResponse{},
+	"PromptChatApiAttachmentRequest":     smarter.PromptChatAPIAttachmentRequest{},
+	"PromptChatApiSmarterAttachments":    smarter.PromptChatAPISmarterAttachments{},
+	"PromptChatApiAttachmentResponse":    smarter.PromptChatAPIAttachmentResponse{},
+	"PromptChatApiSmarterForgotten":      smarter.PromptChatAPIFeedbackData{},
+	"SAMJournalApiMetadata":              smarter.SAMJournalAPIMetadata{},
+	"SAMJournalApiErrorBody":             smarter.SAMJournalAPIErrorBody{},
+	"SAMJournalApiEnvelope":              smarter.SAMJournalAPIEnvelope{},
+	"SAMJournalApiErrorResponse":         smarter.SAMJournalAPIErrorResponse{},
 }
 
 // jsonFields returns the JSON names of a struct's fields, including its embedded structs'.
@@ -133,21 +163,11 @@ func TestContractMirrorsDeclareEveryField(t *testing.T) {
 	}
 }
 
-// removedModels are the models that the platform has removed, which the SDK no longer mirrors. The
-// next contract sync removes them from the examples, and TestContractExamplesDecode then fails until
-// they are removed from this list.
-var removedModels = map[string]bool{"PromptChatApiProviderRequestResponse": true}
-
 func TestContractExamplesDecode(t *testing.T) {
 	examples := loadContract(t, "chat-contract.example")
-	for name := range removedModels {
-		if _, ok := examples[name]; !ok {
-			t.Errorf("%s is gone from the platform's examples: remove it from removedModels", name)
-		}
-	}
 	decoded := 0
 	for name, example := range examples {
-		if strings.HasSuffix(name, "V1") || removedModels[name] {
+		if strings.HasSuffix(name, "V1") {
 			continue
 		}
 		mirror, ok := mirrors[name]
@@ -172,16 +192,33 @@ func TestContractExamplesDecode(t *testing.T) {
 // Provider, whose lists it reads instead. And the cli's documents command, which lists, adds or
 // removes the documents of a Vectorstore: the SDK doesn't cover it yet. The same as the Python SDK's.
 //
-// llmclient_provider_request is the provider-request route, which the platform has removed: a prompt's
-// result now carries the request, as smarter_provider_request. The next contract sync removes it from
-// the document, and this test then fails until it is removed from this list.
+// Nor does it cover App Builder's api and the cli's app commands, a chat's attachments, feedback and
+// transcription, and an MCPClient's pinned definitions yet. chat.go has the structs of the chat's three.
 var notCalled = []string{
+	"appbuilder_connect",
+	"appbuilder_disconnect",
+	"appbuilder_next",
+	"appbuilder_project_apply",
+	"appbuilder_project_cancel_team",
+	"appbuilder_project_create",
+	"appbuilder_project_events",
+	"appbuilder_project_file",
+	"appbuilder_project_list",
+	"appbuilder_project_rename",
+	"appbuilder_project_retrieve",
+	"appbuilder_project_save_secret",
+	"appbuilder_result",
+	"appbuilder_sync",
 	"documents",
 	"llmclient_apikey_retrieve",
+	"llmclient_attachments",
 	"llmclient_customdomain_retrieve",
 	"llmclient_extension_retrieve",
+	"llmclient_feedback",
 	"llmclient_plugin_retrieve",
-	"llmclient_provider_request",
+	"llmclient_transcription",
+	"mcpclient_pin_decision",
+	"mcpclient_pins",
 	"prompt",
 	"prompt_config",
 	"provider_model",

@@ -16,6 +16,7 @@
     "annotations": {
       "smarter.sh/vectorstore/builtin": "true"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",
@@ -100,6 +101,7 @@
     "annotations": {
       "smarter.sh/vectorstore/builtin": "true"
     },
+    "sharing": "private",
     "userProfile": {
       "user": {
         "username": "admin",

@@ -136,7 +136,7 @@ func TestPlugins(t *testing.T) {
 	p.route("GET", "plugins/", reply{json: plugins})
 	kind, err = p.client.Plugins.KindOf(ctx, name)
 	check(t, err)
-	equal(t, kind, "Plugin")
+	equal(t, kind, "StaticPlugin")
 	p.route("GET", "plugins/", reply{status: 500, json: map[string]any{}})
 	if _, err := p.client.Plugins.Retrieve(ctx, smarter.IntID(id)); !errors.Is(err, smarter.ErrInternalServer) {
 		t.Errorf("got %v", err)
@@ -148,6 +148,11 @@ func TestPlugins(t *testing.T) {
 	applied, err := p.client.Plugins.Apply(ctx, apiPlugin)
 	check(t, err)
 	equal(t, applied.Message, "applied")
+	for _, kind := range []string{"StaticPlugin", "Plugin", "FileLibraryPlugin"} {
+		apiPlugin.Kind = kind
+		_, err := p.client.Plugins.Apply(ctx, apiPlugin)
+		check(t, err)
+	}
 	apiPlugin.Kind = "Secret"
 	var value *smarter.ValueError
 	if _, err := p.client.Plugins.Apply(ctx, apiPlugin); !errors.As(err, &value) {

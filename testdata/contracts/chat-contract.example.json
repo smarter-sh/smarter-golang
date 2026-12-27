@@ -1,4 +1,34 @@
 {
+  "PromptChatApiAttachmentRequest": {
+    "session_key": "session_key",
+    "smarter_attachments": [
+      "smarter_attachments"
+    ],
+    "smarter_remove_attachment": "smarter_remove_attachment"
+  },
+  "PromptChatApiAttachmentResponse": {
+    "api": "api",
+    "data": {
+      "smarter_attachments": [
+        {
+          "error": "error",
+          "height": 0,
+          "kind": "image",
+          "name": "name",
+          "number": 0,
+          "size": 0,
+          "status": "processing",
+          "token": "token",
+          "url": "url",
+          "width": 0
+        }
+      ]
+    },
+    "metadata": {
+      "command": "command",
+      "thing": "thing"
+    }
+  },
   "PromptChatApiCompletionV1": {
     "smarter": {
       "messages": [
@@ -6,6 +36,23 @@
           "content": "content",
           "name": "name",
           "role": "role",
+          "smarter_attachments": [
+            {
+              "error": "error",
+              "height": 0,
+              "kind": "image",
+              "name": "name",
+              "number": 0,
+              "size": 0,
+              "status": "processing",
+              "token": "token",
+              "url": "url",
+              "width": 0
+            }
+          ],
+          "smarter_message_id": "smarter_message_id",
+          "smarter_sent_at": "smarter_sent_at",
+          "smarter_source": "smarter_source",
           "tool_call_id": "tool_call_id",
           "tool_calls": [
             {
@@ -28,6 +75,7 @@
     }
   },
   "PromptChatApiConfigRequest": {
+    "new_session": false,
     "session_key": "session_key"
   },
   "PromptChatApiConfigResponse": {
@@ -56,11 +104,37 @@
         }
       },
       "history": {
+        "approval": {
+          "arguments": "value",
+          "canAlwaysAllow": false,
+          "expiresAt": "2026-01-01T00:00:00Z",
+          "server": "server",
+          "tool": "tool",
+          "toolCallId": "toolCallId",
+          "waitsFor": "user"
+        },
         "chat_history": [
           {
             "content": "content",
             "name": "name",
             "role": "role",
+            "smarter_attachments": [
+              {
+                "error": "error",
+                "height": 0,
+                "kind": "image",
+                "name": "name",
+                "number": 0,
+                "size": 0,
+                "status": "processing",
+                "token": "token",
+                "url": "url",
+                "width": 0
+              }
+            ],
+            "smarter_message_id": "smarter_message_id",
+            "smarter_sent_at": "smarter_sent_at",
+            "smarter_source": "smarter_source",
             "tool_call_id": "tool_call_id",
             "tool_calls": [
               {
@@ -74,6 +148,79 @@
             ]
           }
         ],
+        "content_choices": [
+          {
+            "smarter_content_choice": {
+              "allow_no_opinion": false,
+              "allow_other": false,
+              "answer": {
+                "no_opinion": false,
+                "other": "",
+                "picks": [
+                  0
+                ],
+                "smarter_message_id": "smarter_message_id"
+              },
+              "kind": "pair",
+              "max_picks": 0,
+              "min_picks": 0,
+              "options": [
+                {
+                  "content": "",
+                  "currency": "currency",
+                  "max_quantity": 1,
+                  "price": 0.0,
+                  "title": "title"
+                }
+              ],
+              "question": "question",
+              "scale": 0,
+              "side_by_side": false,
+              "smarter_message_id": "smarter_message_id",
+              "status": "waiting"
+            }
+          }
+        ],
+        "feedback": [
+          {
+            "smarter_feedback": {
+              "smarter_message_id": "smarter_message_id",
+              "vote": "like"
+            }
+          }
+        ],
+        "interview": {
+          "answered": 0,
+          "cart": {
+            "currency": "currency",
+            "lines": [
+              {
+                "item_id": "item_id",
+                "line_id": 0,
+                "name": "name",
+                "note": "",
+                "options": [
+                  "options"
+                ],
+                "quantity": 0,
+                "removals": [
+                  "removals"
+                ],
+                "total": "total",
+                "unit_price": "unit_price"
+              }
+            ],
+            "subtotal": "subtotal"
+          },
+          "deadline": "deadline",
+          "max_score": 0.0,
+          "mode": "survey",
+          "name": "name",
+          "passed": false,
+          "score": 0.0,
+          "status": "in_progress",
+          "steps": 0
+        },
         "llmclient_request_history": [
           {
             "created_at": "2026-01-01T00:00:00Z",
@@ -81,11 +228,33 @@
             "is_aggregation": false,
             "llmclient": 0,
             "request": {
+              "confirmation": {
+                "always": false,
+                "decision": "allow",
+                "toolCallId": "toolCallId"
+              },
               "messages": [
                 {
                   "content": "content",
                   "name": "name",
                   "role": "role",
+                  "smarter_attachments": [
+                    {
+                      "error": "error",
+                      "height": 0,
+                      "kind": "image",
+                      "name": "name",
+                      "number": 0,
+                      "size": 0,
+                      "status": "processing",
+                      "token": "token",
+                      "url": "url",
+                      "width": 0
+                    }
+                  ],
+                  "smarter_message_id": "smarter_message_id",
+                  "smarter_sent_at": "smarter_sent_at",
+                  "smarter_source": "smarter_source",
                   "tool_call_id": "tool_call_id",
                   "tool_calls": [
                     {
@@ -99,7 +268,18 @@
                   ]
                 }
               ],
-              "session_key": "session_key"
+              "session_key": "session_key",
+              "smarter_attachments": [
+                "smarter_attachments"
+              ],
+              "smarter_content_choice_answer": {
+                "no_opinion": false,
+                "other": "",
+                "picks": [
+                  0
+                ],
+                "smarter_message_id": "smarter_message_id"
+              }
             },
             "session_key": "session_key",
             "updated_at": "2026-01-01T00:00:00Z"
@@ -114,6 +294,23 @@
                 "content": "content",
                 "name": "name",
                 "role": "role",
+                "smarter_attachments": [
+                  {
+                    "error": "error",
+                    "height": 0,
+                    "kind": "image",
+                    "name": "name",
+                    "number": 0,
+                    "size": 0,
+                    "status": "processing",
+                    "token": "token",
+                    "url": "url",
+                    "width": 0
+                  }
+                ],
+                "smarter_message_id": "smarter_message_id",
+                "smarter_sent_at": "smarter_sent_at",
+                "smarter_source": "smarter_source",
                 "tool_call_id": "tool_call_id",
                 "tool_calls": [
                   {
@@ -149,9 +346,12 @@
             "function_args": "function_args",
             "function_name": "function_name",
             "id": 0,
+            "message_id": "",
+            "output": "",
             "plugin": 0,
             "prompt": 0,
             "request": "value",
+            "resource_locator": "",
             "response": "value",
             "updated_at": "2026-01-01T00:00:00Z"
           }
@@ -159,17 +359,24 @@
       },
       "llmclient": {
         "app_assistant": "app_assistant",
+        "app_attachments": false,
         "app_example_prompts": [
           "app_example_prompts"
         ],
-        "app_file_attachment": false,
+        "app_file_attachment": true,
         "app_info_url": "app_info_url",
+        "app_microphone": false,
         "app_name": "app_name",
         "app_placeholder": "app_placeholder",
         "app_welcome_message": "app_welcome_message",
         "default_model": "default_model",
         "default_system_role": "default_system_role",
         "deployed": false,
+        "feedback": {
+          "buttons": false,
+          "profile": false,
+          "swipe": false
+        },
         "id": 0,
         "name": "name",
         "provider": "provider",
@@ -287,7 +494,7 @@
               "description": "description",
               "id": 0,
               "name": "name",
-              "plugin_class": "api",
+              "plugin_class": "static",
               "tags": [
                 "tags"
               ],
@@ -311,17 +518,24 @@
     "data": {
       "chatbot": {
         "app_assistant": "app_assistant",
+        "app_attachments": false,
         "app_example_prompts": [
           "app_example_prompts"
         ],
-        "app_file_attachment": false,
+        "app_file_attachment": true,
         "app_info_url": "app_info_url",
+        "app_microphone": false,
         "app_name": "app_name",
         "app_placeholder": "app_placeholder",
         "app_welcome_message": "app_welcome_message",
         "default_model": "default_model",
         "default_system_role": "default_system_role",
         "deployed": false,
+        "feedback": {
+          "buttons": false,
+          "profile": false,
+          "swipe": false
+        },
         "id": 0,
         "name": "name",
         "provider": "provider",
@@ -434,11 +648,37 @@
         }
       },
       "history": {
+        "approval": {
+          "arguments": "value",
+          "canAlwaysAllow": false,
+          "expiresAt": "2026-01-01T00:00:00Z",
+          "server": "server",
+          "tool": "tool",
+          "toolCallId": "toolCallId",
+          "waitsFor": "user"
+        },
         "chat_history": [
           {
             "content": "content",
             "name": "name",
             "role": "role",
+            "smarter_attachments": [
+              {
+                "error": "error",
+                "height": 0,
+                "kind": "image",
+                "name": "name",
+                "number": 0,
+                "size": 0,
+                "status": "processing",
+                "token": "token",
+                "url": "url",
+                "width": 0
+              }
+            ],
+            "smarter_message_id": "smarter_message_id",
+            "smarter_sent_at": "smarter_sent_at",
+            "smarter_source": "smarter_source",
             "tool_call_id": "tool_call_id",
             "tool_calls": [
               {
@@ -459,11 +699,33 @@
             "id": 0,
             "is_aggregation": false,
             "request": {
+              "confirmation": {
+                "always": false,
+                "decision": "allow",
+                "toolCallId": "toolCallId"
+              },
               "messages": [
                 {
                   "content": "content",
                   "name": "name",
                   "role": "role",
+                  "smarter_attachments": [
+                    {
+                      "error": "error",
+                      "height": 0,
+                      "kind": "image",
+                      "name": "name",
+                      "number": 0,
+                      "size": 0,
+                      "status": "processing",
+                      "token": "token",
+                      "url": "url",
+                      "width": 0
+                    }
+                  ],
+                  "smarter_message_id": "smarter_message_id",
+                  "smarter_sent_at": "smarter_sent_at",
+                  "smarter_source": "smarter_source",
                   "tool_call_id": "tool_call_id",
                   "tool_calls": [
                     {
@@ -477,12 +739,96 @@
                   ]
                 }
               ],
-              "session_key": "session_key"
+              "session_key": "session_key",
+              "smarter_attachments": [
+                "smarter_attachments"
+              ],
+              "smarter_content_choice_answer": {
+                "no_opinion": false,
+                "other": "",
+                "picks": [
+                  0
+                ],
+                "smarter_message_id": "smarter_message_id"
+              }
             },
             "session_key": "session_key",
             "updated_at": "2026-01-01T00:00:00Z"
           }
         ],
+        "content_choices": [
+          {
+            "smarter_content_choice": {
+              "allow_no_opinion": false,
+              "allow_other": false,
+              "answer": {
+                "no_opinion": false,
+                "other": "",
+                "picks": [
+                  0
+                ],
+                "smarter_message_id": "smarter_message_id"
+              },
+              "kind": "pair",
+              "max_picks": 0,
+              "min_picks": 0,
+              "options": [
+                {
+                  "content": "",
+                  "currency": "currency",
+                  "max_quantity": 1,
+                  "price": 0.0,
+                  "title": "title"
+                }
+              ],
+              "question": "question",
+              "scale": 0,
+              "side_by_side": false,
+              "smarter_message_id": "smarter_message_id",
+              "status": "waiting"
+            }
+          }
+        ],
+        "feedback": [
+          {
+            "smarter_feedback": {
+              "smarter_message_id": "smarter_message_id",
+              "vote": "like"
+            }
+          }
+        ],
+        "interview": {
+          "answered": 0,
+          "cart": {
+            "currency": "currency",
+            "lines": [
+              {
+                "item_id": "item_id",
+                "line_id": 0,
+                "name": "name",
+                "note": "",
+                "options": [
+                  "options"
+                ],
+                "quantity": 0,
+                "removals": [
+                  "removals"
+                ],
+                "total": "total",
+                "unit_price": "unit_price"
+              }
+            ],
+            "subtotal": "subtotal"
+          },
+          "deadline": "deadline",
+          "max_score": 0.0,
+          "mode": "survey",
+          "name": "name",
+          "passed": false,
+          "score": 0.0,
+          "status": "in_progress",
+          "steps": 0
+        },
         "plugin_selector_history": [
           {
             "created_at": "2026-01-01T00:00:00Z",
@@ -492,6 +838,23 @@
                 "content": "content",
                 "name": "name",
                 "role": "role",
+                "smarter_attachments": [
+                  {
+                    "error": "error",
+                    "height": 0,
+                    "kind": "image",
+                    "name": "name",
+                    "number": 0,
+                    "size": 0,
+                    "status": "processing",
+                    "token": "token",
+                    "url": "url",
+                    "width": 0
+                  }
+                ],
+                "smarter_message_id": "smarter_message_id",
+                "smarter_sent_at": "smarter_sent_at",
+                "smarter_source": "smarter_source",
                 "tool_call_id": "tool_call_id",
                 "tool_calls": [
                   {
@@ -527,9 +890,12 @@
             "function_args": "function_args",
             "function_name": "function_name",
             "id": 0,
+            "message_id": "",
+            "output": "",
             "plugin": 0,
             "prompt": 0,
             "request": "value",
+            "resource_locator": "",
             "response": "value",
             "updated_at": "2026-01-01T00:00:00Z"
           }
@@ -562,7 +928,7 @@
               "description": "description",
               "id": 0,
               "name": "name",
-              "plugin_class": "api",
+              "plugin_class": "static",
               "tags": [
                 "tags"
               ],
@@ -610,6 +976,23 @@
             "content": "content",
             "name": "name",
             "role": "role",
+            "smarter_attachments": [
+              {
+                "error": "error",
+                "height": 0,
+                "kind": "image",
+                "name": "name",
+                "number": 0,
+                "size": 0,
+                "status": "processing",
+                "token": "token",
+                "url": "url",
+                "width": 0
+              }
+            ],
+            "smarter_message_id": "smarter_message_id",
+            "smarter_sent_at": "smarter_sent_at",
+            "smarter_source": "smarter_source",
             "tool_call_id": "tool_call_id",
             "tool_calls": [
               {
@@ -632,10 +1015,51 @@
       }
     }
   },
+  "PromptChatApiFeedbackRequest": {
+    "session_key": "session_key",
+    "smarter_feedback": {
+      "smarter_message_id": "smarter_message_id",
+      "vote": "like"
+    }
+  },
+  "PromptChatApiFeedbackResponse": {
+    "api": "api",
+    "data": {
+      "smarter_feedback": {
+        "smarter_message_id": "smarter_message_id",
+        "vote": "like"
+      }
+    },
+    "metadata": {
+      "command": "command",
+      "thing": "thing"
+    }
+  },
+  "PromptChatApiForgetRequest": {
+    "session_key": "session_key",
+    "smarter_forget_me": true
+  },
   "PromptChatApiMessage": {
     "content": "content",
     "name": "name",
     "role": "role",
+    "smarter_attachments": [
+      {
+        "error": "error",
+        "height": 0,
+        "kind": "image",
+        "name": "name",
+        "number": 0,
+        "size": 0,
+        "status": "processing",
+        "token": "token",
+        "url": "url",
+        "width": 0
+      }
+    ],
+    "smarter_message_id": "smarter_message_id",
+    "smarter_sent_at": "smarter_sent_at",
+    "smarter_source": "smarter_source",
     "tool_call_id": "tool_call_id",
     "tool_calls": [
       {
@@ -647,6 +1071,17 @@
         "type": "function"
       }
     ]
+  },
+  "PromptChatApiPickRequest": {
+    "session_key": "session_key",
+    "smarter_content_choice_answer": {
+      "no_opinion": false,
+      "other": "",
+      "picks": [
+        0
+      ],
+      "smarter_message_id": "smarter_message_id"
+    }
   },
   "PromptChatApiProgressEvent": {
     "message": "message",
@@ -665,6 +1100,23 @@
                 "content": "content",
                 "name": "name",
                 "role": "role",
+                "smarter_attachments": [
+                  {
+                    "error": "error",
+                    "height": 0,
+                    "kind": "image",
+                    "name": "name",
+                    "number": 0,
+                    "size": 0,
+                    "status": "processing",
+                    "token": "token",
+                    "url": "url",
+                    "width": 0
+                  }
+                ],
+                "smarter_message_id": "smarter_message_id",
+                "smarter_sent_at": "smarter_sent_at",
+                "smarter_source": "smarter_source",
                 "tool_call_id": "tool_call_id",
                 "tool_calls": [
                   {
@@ -701,12 +1153,38 @@
             "total_tokens": 0
           }
         },
+        "confirmation": {
+          "arguments": "value",
+          "canAlwaysAllow": false,
+          "expiresAt": "2026-01-01T00:00:00Z",
+          "server": "server",
+          "tool": "tool",
+          "toolCallId": "toolCallId",
+          "waitsFor": "user"
+        },
         "contract": 2,
         "messages": [
           {
             "content": "content",
             "name": "name",
             "role": "role",
+            "smarter_attachments": [
+              {
+                "error": "error",
+                "height": 0,
+                "kind": "image",
+                "name": "name",
+                "number": 0,
+                "size": 0,
+                "status": "processing",
+                "token": "token",
+                "url": "url",
+                "width": 0
+              }
+            ],
+            "smarter_message_id": "smarter_message_id",
+            "smarter_sent_at": "smarter_sent_at",
+            "smarter_source": "smarter_source",
             "tool_call_id": "tool_call_id",
             "tool_calls": [
               {
@@ -723,6 +1201,120 @@
         "plugins": [
           "plugins"
         ],
+        "smarter_content_choice": {
+          "allow_no_opinion": false,
+          "allow_other": false,
+          "answer": {
+            "no_opinion": false,
+            "other": "",
+            "picks": [
+              0
+            ],
+            "smarter_message_id": "smarter_message_id"
+          },
+          "kind": "pair",
+          "max_picks": 0,
+          "min_picks": 0,
+          "options": [
+            {
+              "content": "",
+              "currency": "currency",
+              "max_quantity": 1,
+              "price": 0.0,
+              "title": "title"
+            }
+          ],
+          "question": "question",
+          "scale": 0,
+          "side_by_side": false,
+          "smarter_message_id": "smarter_message_id",
+          "status": "waiting"
+        },
+        "smarter_experiment": {
+          "experiment": "experiment",
+          "model": "model",
+          "temperature": 0.0,
+          "variant": "variant"
+        },
+        "smarter_interview": {
+          "answered": 0,
+          "cart": {
+            "currency": "currency",
+            "lines": [
+              {
+                "item_id": "item_id",
+                "line_id": 0,
+                "name": "name",
+                "note": "",
+                "options": [
+                  "options"
+                ],
+                "quantity": 0,
+                "removals": [
+                  "removals"
+                ],
+                "total": "total",
+                "unit_price": "unit_price"
+              }
+            ],
+            "subtotal": "subtotal"
+          },
+          "deadline": "deadline",
+          "max_score": 0.0,
+          "mode": "survey",
+          "name": "name",
+          "passed": false,
+          "score": 0.0,
+          "status": "in_progress",
+          "steps": 0
+        },
+        "smarter_provider_request": {
+          "max_completion_tokens": 0,
+          "messages": [
+            {
+              "content": "content",
+              "name": "name",
+              "role": "role",
+              "smarter_attachments": [
+                {
+                  "error": "error",
+                  "height": 0,
+                  "kind": "image",
+                  "name": "name",
+                  "number": 0,
+                  "size": 0,
+                  "status": "processing",
+                  "token": "token",
+                  "url": "url",
+                  "width": 0
+                }
+              ],
+              "smarter_message_id": "smarter_message_id",
+              "smarter_sent_at": "smarter_sent_at",
+              "smarter_source": "smarter_source",
+              "tool_call_id": "tool_call_id",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "arguments",
+                    "name": "name"
+                  },
+                  "id": "id",
+                  "type": "function"
+                }
+              ]
+            }
+          ],
+          "model": "model",
+          "reasoning_effort": "reasoning_effort",
+          "temperature": 0.0,
+          "tool_choice": "tool_choice",
+          "tools": [
+            {
+              "key": "value"
+            }
+          ]
+        },
         "status": 0,
         "tools": [
           "tools"
@@ -741,11 +1333,33 @@
     "status": 0
   },
   "PromptChatApiPromptRequest": {
+    "confirmation": {
+      "always": false,
+      "decision": "allow",
+      "toolCallId": "toolCallId"
+    },
     "messages": [
       {
         "content": "content",
         "name": "name",
         "role": "role",
+        "smarter_attachments": [
+          {
+            "error": "error",
+            "height": 0,
+            "kind": "image",
+            "name": "name",
+            "number": 0,
+            "size": 0,
+            "status": "processing",
+            "token": "token",
+            "url": "url",
+            "width": 0
+          }
+        ],
+        "smarter_message_id": "smarter_message_id",
+        "smarter_sent_at": "smarter_sent_at",
+        "smarter_source": "smarter_source",
         "tool_call_id": "tool_call_id",
         "tool_calls": [
           {
@@ -759,7 +1373,18 @@
         ]
       }
     ],
-    "session_key": "session_key"
+    "session_key": "session_key",
+    "smarter_attachments": [
+      "smarter_attachments"
+    ],
+    "smarter_content_choice_answer": {
+      "no_opinion": false,
+      "other": "",
+      "picks": [
+        0
+      ],
+      "smarter_message_id": "smarter_message_id"
+    }
   },
   "PromptChatApiPromptResponse": {
     "api": "api",
@@ -773,6 +1398,23 @@
               "content": "content",
               "name": "name",
               "role": "role",
+              "smarter_attachments": [
+                {
+                  "error": "error",
+                  "height": 0,
+                  "kind": "image",
+                  "name": "name",
+                  "number": 0,
+                  "size": 0,
+                  "status": "processing",
+                  "token": "token",
+                  "url": "url",
+                  "width": 0
+                }
+              ],
+              "smarter_message_id": "smarter_message_id",
+              "smarter_sent_at": "smarter_sent_at",
+              "smarter_source": "smarter_source",
               "tool_call_id": "tool_call_id",
               "tool_calls": [
                 {
@@ -809,12 +1451,38 @@
           "total_tokens": 0
         }
       },
+      "confirmation": {
+        "arguments": "value",
+        "canAlwaysAllow": false,
+        "expiresAt": "2026-01-01T00:00:00Z",
+        "server": "server",
+        "tool": "tool",
+        "toolCallId": "toolCallId",
+        "waitsFor": "user"
+      },
       "contract": 2,
       "messages": [
         {
           "content": "content",
           "name": "name",
           "role": "role",
+          "smarter_attachments": [
+            {
+              "error": "error",
+              "height": 0,
+              "kind": "image",
+              "name": "name",
+              "number": 0,
+              "size": 0,
+              "status": "processing",
+              "token": "token",
+              "url": "url",
+              "width": 0
+            }
+          ],
+          "smarter_message_id": "smarter_message_id",
+          "smarter_sent_at": "smarter_sent_at",
+          "smarter_source": "smarter_source",
           "tool_call_id": "tool_call_id",
           "tool_calls": [
             {
@@ -831,6 +1499,120 @@
       "plugins": [
         "plugins"
       ],
+      "smarter_content_choice": {
+        "allow_no_opinion": false,
+        "allow_other": false,
+        "answer": {
+          "no_opinion": false,
+          "other": "",
+          "picks": [
+            0
+          ],
+          "smarter_message_id": "smarter_message_id"
+        },
+        "kind": "pair",
+        "max_picks": 0,
+        "min_picks": 0,
+        "options": [
+          {
+            "content": "",
+            "currency": "currency",
+            "max_quantity": 1,
+            "price": 0.0,
+            "title": "title"
+          }
+        ],
+        "question": "question",
+        "scale": 0,
+        "side_by_side": false,
+        "smarter_message_id": "smarter_message_id",
+        "status": "waiting"
+      },
+      "smarter_experiment": {
+        "experiment": "experiment",
+        "model": "model",
+        "temperature": 0.0,
+        "variant": "variant"
+      },
+      "smarter_interview": {
+        "answered": 0,
+        "cart": {
+          "currency": "currency",
+          "lines": [
+            {
+              "item_id": "item_id",
+              "line_id": 0,
+              "name": "name",
+              "note": "",
+              "options": [
+                "options"
+              ],
+              "quantity": 0,
+              "removals": [
+                "removals"
+              ],
+              "total": "total",
+              "unit_price": "unit_price"
+            }
+          ],
+          "subtotal": "subtotal"
+        },
+        "deadline": "deadline",
+        "max_score": 0.0,
+        "mode": "survey",
+        "name": "name",
+        "passed": false,
+        "score": 0.0,
+        "status": "in_progress",
+        "steps": 0
+      },
+      "smarter_provider_request": {
+        "max_completion_tokens": 0,
+        "messages": [
+          {
+            "content": "content",
+            "name": "name",
+            "role": "role",
+            "smarter_attachments": [
+              {
+                "error": "error",
+                "height": 0,
+                "kind": "image",
+                "name": "name",
+                "number": 0,
+                "size": 0,
+                "status": "processing",
+                "token": "token",
+                "url": "url",
+                "width": 0
+              }
+            ],
+            "smarter_message_id": "smarter_message_id",
+            "smarter_sent_at": "smarter_sent_at",
+            "smarter_source": "smarter_source",
+            "tool_call_id": "tool_call_id",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "arguments",
+                  "name": "name"
+                },
+                "id": "id",
+                "type": "function"
+              }
+            ]
+          }
+        ],
+        "model": "model",
+        "reasoning_effort": "reasoning_effort",
+        "temperature": 0.0,
+        "tool_choice": "tool_choice",
+        "tools": [
+          {
+            "key": "value"
+          }
+        ]
+      },
       "status": 0,
       "tools": [
         "tools"
@@ -861,37 +1643,19 @@
       "thing": "thing"
     }
   },
-  "PromptChatApiProviderRequestResponse": {
+  "PromptChatApiTranscriptionRequest": {
+    "session_key": "session_key",
+    "smarter_transcription": {
+      "data": "data",
+      "format": "webm"
+    }
+  },
+  "PromptChatApiTranscriptionResponse": {
     "api": "api",
     "data": {
-      "max_completion_tokens": 0,
-      "messages": [
-        {
-          "content": "content",
-          "name": "name",
-          "role": "role",
-          "tool_call_id": "tool_call_id",
-          "tool_calls": [
-            {
-              "function": {
-                "arguments": "arguments",
-                "name": "name"
-              },
-              "id": "id",
-              "type": "function"
-            }
-          ]
-        }
-      ],
-      "model": "model",
-      "reasoning_effort": "reasoning_effort",
-      "temperature": 0.0,
-      "tool_choice": "tool_choice",
-      "tools": [
-        {
-          "key": "value"
-        }
-      ]
+      "smarter_transcription": {
+        "text": "text"
+      }
     },
     "metadata": {
       "command": "command",

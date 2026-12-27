@@ -38,6 +38,7 @@
       "annotations": {
         "smarter.sh/market-research/use-case": "competitive research"
       },
+      "sharing": "private",
       "tags": [
         "market-research",
         "websearch",

@@ -2,47 +2,46 @@
 
 package sam
 
-// SkillPlugin is a manifest of the SkillPlugin kind.
-//
-// Smarter API Manifest - Skill Connection Model.
+// SkillPlugin is the manifest of a SkillPlugin: a tool that gives an LLM the instructions of an Agent Skill.
 type SkillPlugin struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Plugin.metadata[obj]: Required, the Plugin metadata.
+	// The name, description, version, tags and annotations of the Plugin.
 	Metadata PluginCommonMetadata `json:"metadata"`
-	// SkillPlugin.spec[obj]: Required, the SkillPlugin specification.
+	// The settings of the SkillPlugin.
 	Spec SkillPluginSpec `json:"spec"`
-	// Plugin.status[obj]: Optional, Read-only. Stateful status information about the Plugin.
+	// What Smarter reports about the Plugin. Read only: it is ignored when a manifest is applied.
 	Status *PluginCommonStatus `json:"status,omitempty"`
 }
 
-// SkillPluginSpec: Smarter API Manifest - SkillPlugin.spec.
+// SkillPluginSpec: The spec of a SkillPlugin manifest: the plugin fields, and the skill.
 type SkillPluginSpec struct {
-	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
 	Prompt PluginCommonSpecPrompt `json:"prompt"`
-	// Plugin.spec.selector[obj]: the selector logic to use for the Plugin
+	// When the plugin's tool is offered to the LLM.
 	Selector PluginCommonSpecSelector `json:"selector"`
-	// SkillPlugin.spec.skillData[obj]: the Agent Skill that the SkillPlugin provides to the LLM.
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
+	// The Agent Skill that the SkillPlugin provides to the LLM.
 	SkillData SkillData `json:"skillData"`
 }
 
-// SkillData: Smarter API - SkillPlugin.spec.skillData: an Agent Skill.
+// SkillData: An Agent Skill, either written in the manifest or downloaded from a URL.
 //
-// Exactly one of “skill“ or “source“ is required.
+// Exactly one of skill or source is required.
 type SkillData struct {
-	// SkillPlugin.spec.resources[obj]: the skill's bundled files, e.g. references/, scripts/ and assets/, keyed by their path relative to the skill root, as SKILL.md refers to them. Only valid with 'skill'.
+	// The skill's bundled files, e.g. references/, scripts/ and assets/, keyed by their path relative to the skill root, as SKILL.md refers to them. Only valid with 'skill'.
 	Resources map[string]string `json:"resources,omitempty"`
-	// SkillPlugin.spec.skill[str]: the verbatim contents of a SKILL.md file: YAML frontmatter, containing at least 'name' and 'description', followed by Markdown instructions. Use a YAML literal block scalar (|) to preserve the Markdown exactly. See https://agentskills.io/specification
+	// The verbatim contents of a SKILL.md file: YAML frontmatter, containing at least 'name' and 'description', followed by Markdown instructions. Use a YAML literal block scalar (|) to preserve the Markdown exactly. See https://agentskills.io/specification
 	Skill string `json:"skill,omitempty"`
-	// SkillPlugin.spec.source[obj]: the remote location of the skill, in lieu of 'skill'.
+	// The URL from which Smarter downloads the skill. Give either source or skill.
 	Source *SkillSource `json:"source,omitempty"`
 }
 
-// SkillSource: Smarter API - SkillPlugin.spec.skillData.source: the remote location of a skill.
+// SkillSource: The URL from which Smarter downloads a skill.
 type SkillSource struct {
-	// SkillPlugin.spec.source.url[str]: the https URL of the skill. Either a GitHub URL of a skill directory (e.g. https://github.com/anthropics/skills/tree/main/skills/pdf) or of a SKILL.md file, or any https URL of a SKILL.md file. The skill and its bundled files are retrieved when the manifest is applied.
+	// The https URL of the skill. Either a GitHub URL of a skill directory (e.g. https://github.com/anthropics/skills/tree/main/skills/pdf) or of a SKILL.md file, or any https URL of a SKILL.md file. The skill and its bundled files are retrieved when the manifest is applied.
 	URL string `json:"url"`
 }
 

@@ -2,43 +2,44 @@
 
 package sam
 
-// SQLPlugin is a manifest of the SqlPlugin kind.
-//
-// Smarter API Manifest - Sql Connection Model.
+// SQLPlugin is the manifest of a SqlPlugin: a tool with which an LLM queries or changes a SQL database.
 type SQLPlugin struct {
-	// apiVersion[String]: Required. The API version of the AbstractSAMBase.
+	// The version of the manifest's format: smarter.sh/v1.
 	APIVersion string `json:"apiVersion"`
-	// kind[String]: Required. The kind of resource described by the manifest.
+	// The kind of resource that the manifest declares.
 	Kind string `json:"kind"`
-	// Plugin.metadata[obj]: Required, the Plugin metadata.
+	// The name, description, version, tags and annotations of the Plugin.
 	Metadata PluginCommonMetadata `json:"metadata"`
-	// SqlPlugin.spec[obj]: Required, the SqlPlugin specification.
+	// The settings of the SqlPlugin.
 	Spec SQLPluginSpec `json:"spec"`
-	// Plugin.status[obj]: Optional, Read-only. Stateful status information about the Plugin.
+	// What Smarter reports about the Plugin. Read only: it is ignored when a manifest is applied.
 	Status *PluginCommonStatus `json:"status,omitempty"`
 }
 
-// SQLPluginSpec: Smarter API SqlData Connection Manifest SqlConnection.spec.
+// SQLPluginSpec: The spec of a SqlPlugin manifest: the SqlConnection to use, and the statement to run.
 type SQLPluginSpec struct {
-	// SqlPlugin.spec.connection[str]: the name of an existing SqlConnection to use for the SqlPlugin
-	Connection string `json:"connection"`
-	// Plugin.spec.prompt[obj]: the LLM prompt engineering to apply to the Plugin
-	Prompt PluginCommonSpecPrompt `json:"prompt"`
-	// Plugin.spec.selector[obj]: the selector logic to use for the Plugin
+	// The name of the SqlConnection through which the statement is run.
+	Connection string                 `json:"connection"`
+	Prompt     PluginCommonSpecPrompt `json:"prompt"`
+	// When the plugin's tool is offered to the LLM.
 	Selector PluginCommonSpecSelector `json:"selector"`
-	// SqlPlugin.spec.sqlData[obj]: the SqlData to use for the SqlPlugin
+	// Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+	Sharing string `json:"sharing,omitempty"`
+	// The SQL statement to run, and the parameters that the LLM supplies for it.
 	SQLData SQLData `json:"sqlData"`
 }
 
-// SQLData: Smarter API - generic API Connection class.
+// SQLData: The SQL statement that a SqlPlugin runs, and the parameters that the LLM supplies for it.
 type SQLData struct {
-	// The maximum number of rows to return from the query. Must be a non-negative integer.
+	// Whether the query reads rows (read) or changes them (write). A write is one INSERT, UPDATE, DELETE or REPLACE statement. The LLM is told how many rows it changed, or why it failed.
+	Access string `json:"access,omitempty"`
+	// The largest number of rows to return to the LLM.
 	Limit *int `json:"limit,omitempty"`
-	// A JSON dict containing parameter names and data types. Example: {'unit': {'type': 'string', 'enum': ['Celsius', 'Fahrenheit'], 'description': 'The temperature unit to use.'}}
+	// The values that the LLM supplies for the statement. Example: [{'name': 'unit', 'type': 'string', 'enum': ['Celsius', 'Fahrenheit'], 'description': 'The unit of the temperature.'}].
 	Parameters []Parameter `json:"parameters,omitempty"`
-	// The SQL query that this plugin will execute when invoked by the user prompt.
+	// The SQL statement that the plugin runs when the LLM calls it. {name} stands for the value of a parameter, and {smarter_user_id} for the id of the chat's signed-in user, which Smarter supplies. A plugin that uses {smarter_user_id} is offered to the LLM only in authenticated sessions.
 	SQLQuery string `json:"sqlQuery"`
-	// A JSON dict containing test values for each parameter. Example: {'product_id': 1234}.
+	// The value that each parameter takes in a test. Example: [{'name': 'product_id', 'value': 1234}].
 	TestValues []TestValue `json:"testValues,omitempty"`
 }
 

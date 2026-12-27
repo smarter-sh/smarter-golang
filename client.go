@@ -83,7 +83,7 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.Vectorstores = &VectorstoresService{newKindService[Vectorstore](c, "Vectorstore", "vectorstores/")}
 	c.LLMHosts = &LLMHostsService{newKindService[LLMHost](c, "LLMHost", "llmhosts/")}
 	c.Secrets = &SecretsService{newKindService[Secret](c, "Secret", "secrets/")}
-	c.Plugins = &PluginsService{newKindService[Plugin](c, "Plugin", "plugins/")}
+	c.Plugins = &PluginsService{newKindService[Plugin](c, "StaticPlugin", "plugins/")}
 	c.Orchestrators = &OrchestratorsService{newKindService[Orchestrator](c, "Orchestrator", "orchestrators/")}
 	c.Vectorsearches = &VectorsearchesService{newKindService[Vectorsearch](c, "Vectorsearch", "vectorsearches/")}
 	c.Accounts = &AccountsService{

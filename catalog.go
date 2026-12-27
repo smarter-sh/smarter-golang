@@ -7,8 +7,17 @@ import (
 	"strings"
 )
 
-// PluginKinds are the manifest kinds of plugins.
-var PluginKinds = []string{"Plugin", "ApiPlugin", "SkillPlugin", "SqlPlugin", "WebsearchPlugin", "ImageSearchPlugin"}
+// PluginKinds are the manifest kinds of plugins. Plugin is the deprecated name of StaticPlugin.
+var PluginKinds = []string{
+	"StaticPlugin",
+	"ApiPlugin",
+	"SkillPlugin",
+	"SqlPlugin",
+	"WebsearchPlugin",
+	"ImageSearchPlugin",
+	"FileLibraryPlugin",
+	"Plugin",
+}
 
 // SecretsService holds the operations of Secrets: /api/v1/secrets/, and the manifest api's Secret
 // kind. The api never returns a secret's value. Create and rotate secrets with Apply.
