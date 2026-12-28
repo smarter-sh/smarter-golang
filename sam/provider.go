@@ -87,7 +87,7 @@ type ProviderSpecProvider struct {
 	APIKey string `json:"api_key,omitempty"`
 	// The base URL of the vendor's API, e.g. https://api.openai.com/v1/.
 	BaseURL string `json:"base_url,omitempty"`
-	// The path, below base_url, that Smarter requests to test the connection.
+	// The path, below base_url, that Smarter requests to test the connection and the API key, e.g. /models. It must answer a GET request with status 200.
 	ConnectivityTestPath string `json:"connectivity_test_path,omitempty"`
 	// The email address for general questions to the vendor.
 	ContactEmail string `json:"contact_email,omitempty"`
